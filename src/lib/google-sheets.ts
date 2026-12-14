@@ -298,8 +298,8 @@ export async function appendSheetRows(
   tabTitle: string,
   rows: string[][],
   input: "USER_ENTERED" | "RAW" = "USER_ENTERED",
-): Promise<void> {
-  if (!rows.length) return;
+): Promise<string> {
+  if (!rows.length) return "";
   const { token, email } = await accessToken();
   const range = `${quoteTitle(tabTitle)}!A1`;
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${encodeURIComponent(range)}:append?valueInputOption=${input}&insertDataOption=INSERT_ROWS`;
@@ -307,7 +307,10 @@ export async function appendSheetRows(
     method: "POST",
     body: JSON.stringify({ values: rows }),
   });
-  if (status === 200) return;
+  if (status === 200) {
+    const range = (body as { updates?: { updatedRange?: string } }).updates?.updatedRange ?? "";
+    return range;
+  }
   throw new SheetError(
     status,
     googleMessage(status, body, `add a row to ${tabTitle}`, email),
@@ -371,8 +374,8 @@ export async function appendNamedRows(
   headers: readonly string[],
   valueRows: Record<string, string>[],
   options?: { raw?: boolean },
-): Promise<void> {
-  if (!valueRows.length) return;
+): Promise<string> {
+  if (!valueRows.length) return "";
   const spreadsheetId = requireSheetId();
   const actual = await ensureSheetTab(spreadsheetId, tabTitle, headers);
   let columns = trimTrailing(await readFirstRow(spreadsheetId, actual));
@@ -389,7 +392,94 @@ export async function appendNamedRows(
   const lines = valueRows.map((values) =>
     columns.map((column) => values[normalizeHeader(column)] ?? ""),
   );
-  await appendSheetRows(spreadsheetId, actual, lines, options?.raw ? "RAW" : "USER_ENTERED");
+  return appendSheetRows(spreadsheetId, actual, lines, options?.raw ? "RAW" : "USER_ENTERED");
+}
+
+export function rowNumberFromRange(range: string): number | null {
+  const match = range.match(/![A-Z]+(\d+)/i);
+  if (!match) return null;
+  const row = Number(match[1]);
+  return Number.isInteger(row) && row >= 2 ? row : null;
+}
+
+async function readRow(spreadsheetId: string, title: string, sheetRow: number): Promise<string[]> {
+  const { token, email } = await accessToken();
+  const range = `${quoteTitle(title)}!${sheetRow}:${sheetRow}`;
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${encodeURIComponent(range)}?valueRenderOption=FORMATTED_VALUE&majorDimension=ROWS`;
+  const { status, body } = await googleFetch(url, token);
+  if (status !== 200) {
+    throw new SheetError(status, googleMessage(status, body, `read a row on ${title}`, email));
+  }
+  return cellsFrom((body as { values?: unknown }).values)[0] ?? [];
+}
+
+/**
+ * Update named cells on one existing row. Columns not included in `patches`
+ * stay as they are, including status on a vacation row.
+ */
+export async function patchNamedRow(
+  tabTitle: string,
+  sheetRow: number,
+  patches: Record<string, string>,
+): Promise<void> {
+  if (!Number.isInteger(sheetRow) || sheetRow < 2) {
+    throw new SheetError(400, "That row cannot be edited.");
+  }
+  const spreadsheetId = requireSheetId();
+  const listed = await listSheetTitles(spreadsheetId);
+  const found = listed.find((tab) => sameTitle(tab.title, tabTitle));
+  if (!found) throw new SheetError(404, `The ${tabTitle} tab was not found.`);
+  const columns = trimTrailing(await readFirstRow(spreadsheetId, found.title));
+  if (!columns.length) throw new SheetError(400, `The ${tabTitle} tab has no header.`);
+  const current = await readRow(spreadsheetId, found.title, sheetRow);
+  const next = columns.map((column, index) => {
+    const key = normalizeHeader(column);
+    if (Object.prototype.hasOwnProperty.call(patches, key)) return patches[key] ?? "";
+    return current[index] ?? "";
+  });
+  const { token, email } = await accessToken();
+  const range = `${quoteTitle(found.title)}!A${sheetRow}`;
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${encodeURIComponent(range)}?valueInputOption=USER_ENTERED`;
+  const { status, body } = await googleFetch(url, token, {
+    method: "PUT",
+    body: JSON.stringify({ values: [next] }),
+  });
+  if (status !== 200) {
+    throw new SheetError(status, googleMessage(status, body, `update a row on ${found.title}`, email));
+  }
+}
+
+/** Remove one data row. The header row is never removed. */
+export async function deleteSheetRow(tabTitle: string, sheetRow: number): Promise<void> {
+  if (!Number.isInteger(sheetRow) || sheetRow < 2) {
+    throw new SheetError(400, "That row cannot be deleted.");
+  }
+  const spreadsheetId = requireSheetId();
+  const listed = await listSheetTitles(spreadsheetId);
+  const found = listed.find((tab) => sameTitle(tab.title, tabTitle));
+  if (!found) throw new SheetError(404, `The ${tabTitle} tab was not found.`);
+  const { token, email } = await accessToken();
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}:batchUpdate`;
+  const { status, body } = await googleFetch(url, token, {
+    method: "POST",
+    body: JSON.stringify({
+      requests: [
+        {
+          deleteDimension: {
+            range: {
+              sheetId: found.sheetId,
+              dimension: "ROWS",
+              startIndex: sheetRow - 1,
+              endIndex: sheetRow,
+            },
+          },
+        },
+      ],
+    }),
+  });
+  if (status !== 200) {
+    throw new SheetError(status, googleMessage(status, body, `delete a row on ${found.title}`, email));
+  }
 }
 
 export function normalizeHeader(value: string): string {

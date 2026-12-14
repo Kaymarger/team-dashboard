@@ -22,7 +22,8 @@ import { ActionBoard } from "@/components/action-board";
 import { ToastHost } from "@/components/form-feedback";
 import { ListingsCard } from "@/components/listings-card";
 import { RecentSubmissions } from "@/components/recent-submissions";
-import { AwayList, CompletionList, NotaryList, PendingList, UpcomingDates } from "@/components/readouts";
+import { CompletionList, NotaryList, PendingList } from "@/components/readouts";
+import { EditableDates, EditableVacations } from "@/components/schedule-editor";
 import { brand } from "@/config/brand";
 import { quickLinks } from "@/config/links";
 import {
@@ -45,7 +46,14 @@ type ListingRow = {
 const linkIcons = [FolderOpen, LineChart, Home, History];
 
 const cardClass =
-  "rounded-2xl border border-[#e6e1d8] bg-white shadow-[0_1px_2px_rgba(28,28,28,0.04),0_12px_32px_rgba(28,28,28,0.05)]";
+  "rounded-2xl border border-[#e4ddd2] bg-[linear-gradient(180deg,#ffffff_0%,#fbf8f3_100%)] shadow-[0_1px_2px_rgba(26,39,68,0.04),0_16px_40px_rgba(26,39,68,0.06)]";
+
+function compactVolume(value: string | null): string {
+  if (!value) return "—";
+  const amount = Number(value.replace(/[$,\s]/g, ""));
+  if (!Number.isFinite(amount) || Math.abs(amount) < 1_000_000) return value;
+  return `$${(amount / 1_000_000).toFixed(1)}M`;
+}
 
 const searchClass =
   "h-11 w-full rounded-full border border-[#e6e1d8] bg-[#f7f6f3] pr-4 pl-10 text-base text-[#1c1c1c] outline-none transition placeholder:text-[#716c65] focus-visible:border-[#a8875a] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#a8875a]/40 sm:text-sm";
@@ -98,7 +106,7 @@ function HeroStat({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[0.68rem] font-semibold tracking-[0.14em] text-[#876c47] uppercase">{label}</p>
-          <p className="mt-2 text-2xl font-semibold tracking-tight text-[#1c1c1c] tabular-nums sm:text-3xl">{value}</p>
+          <p className="mt-2 text-2xl font-semibold tracking-tight text-[#1a2744] tabular-nums sm:text-3xl">{value}</p>
           {hint ? <p className={`mt-1 text-xs ${alert ? "font-medium text-[#6b3a2e]" : "text-[#716c65]"}`}>{hint}</p> : null}
         </div>
         <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${alert ? "bg-[#f6ebe6] text-[#6b3a2e]" : "bg-[#f3ece3] text-[#876c47]"}`}>
@@ -235,7 +243,12 @@ export function DashboardShell({
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <HeroStat label="Transactions YTD" value={ytd ?? "—"} icon={TrendingUp} />
-          <HeroStat label="Team Volume YTD" value={teamVolume ?? "—"} icon={DollarSign} />
+          <HeroStat
+            label="Team Volume YTD"
+            value={compactVolume(teamVolume)}
+            hint={teamVolume && compactVolume(teamVolume) !== teamVolume ? teamVolume : undefined}
+            icon={DollarSign}
+          />
           <HeroStat
             label="Pending subjects"
             value={String(pendingSubjects.length)}
@@ -253,10 +266,10 @@ export function DashboardShell({
 
         <div id="schedule" className="grid scroll-mt-28 items-start gap-4 lg:grid-cols-2">
           <SectionCard icon={CalendarDays} title="Important Dates" count={upcomingCount}>
-            <UpcomingDates dates={dates} today={today} query={query} />
+            <EditableDates dates={dates} today={today} query={query} />
           </SectionCard>
           <SectionCard icon={Plane} title="Out of Town" count={away.length}>
-            <AwayList people={away} today={today} query={query} />
+            <EditableVacations people={away} today={today} query={query} />
           </SectionCard>
           <SectionCard icon={ClipboardList} title="Pending Subjects" count={pendingSubjects.length}>
             <PendingList rows={pendingSubjects} today={today} query={query} />

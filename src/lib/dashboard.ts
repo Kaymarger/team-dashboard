@@ -3,7 +3,7 @@ import { addressesMatch } from "@/lib/parse-listings";
 import { getActiveListings } from "@/lib/listings";
 import { readTabRows, requireSheetId, SheetError } from "@/lib/google-sheets";
 import {
-  awayAgentsFrom,
+  openVacationsFrom,
   formatCurrency,
   importantDatesFrom,
   listingFilesFrom,
@@ -76,7 +76,7 @@ async function loadSheet(): Promise<Omit<DashboardData, "listings" | "listingsEr
       dates: importantDatesFrom(tables.get(tabs.importantDates) ?? []),
       transactionsYtd: transactionsYtdFrom(tables.get(tabs.stats) ?? []),
       teamVolume: formatCurrency(statValueFrom(tables.get(tabs.stats) ?? [], "team_volume_ytd")),
-      away: awayAgentsFrom(tables.get(tabs.vacation) ?? []),
+      away: openVacationsFrom(tables.get(tabs.vacation) ?? []),
       listingFiles: listingFilesFrom(tables.get(tabs.listingFiles) ?? []),
       outstandingNotary: outstandingNotaryFrom(tables.get(tabs.outstandingNotary) ?? []),
       notaryOptions: notaryOptionsFrom(tables.get(tabs.notaryOptions) ?? []),

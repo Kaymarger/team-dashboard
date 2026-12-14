@@ -18,12 +18,18 @@ export function previewDashboard(): DashboardData | null {
         start: "2026-12-12",
         end: "2026-12-18",
         range: "Dec 12–18, 2026",
+        notes: "",
+        status: "new",
+        sheetRow: 2,
       },
       {
         agent: "Cassie Kang",
         start: "2026-12-20",
         end: "2026-12-24",
         range: "Dec 20–24, 2026",
+        notes: "",
+        status: "done",
+        sheetRow: 3,
       },
     ],
     listingsError: null,
@@ -34,6 +40,7 @@ export function previewDashboard(): DashboardData | null {
         notes: "Bring listing updates",
         sortKey: "2026-12-16",
         when: "upcoming",
+        sheetRow: 2,
       },
       {
         date: "Dec 19, 2026",
@@ -41,6 +48,7 @@ export function previewDashboard(): DashboardData | null {
         notes: "Saturday 2–4",
         sortKey: "2026-12-19",
         when: "upcoming",
+        sheetRow: 3,
       },
       {
         date: "Jan 6, 2027",
@@ -48,6 +56,7 @@ export function previewDashboard(): DashboardData | null {
         notes: "West side",
         sortKey: "2027-01-06",
         when: "upcoming",
+        sheetRow: 4,
       },
     ],
     listings: [

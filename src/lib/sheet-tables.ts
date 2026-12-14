@@ -6,6 +6,8 @@ export type ImportantDate = {
   notes: string;
   sortKey: string | null;
   when: "upcoming" | "past" | "undated";
+  /** 1-based sheet row. 0 means the row is not on the sheet yet. */
+  sheetRow: number;
 };
 
 export type ListingFile = {
@@ -40,21 +42,30 @@ function objectsFrom(
   rows: string[][],
   expected: readonly string[],
 ): Record<string, string>[] {
+  return indexedObjects(rows, expected).map((item) => item.record);
+}
+
+function indexedObjects(
+  rows: string[][],
+  expected: readonly string[],
+): { sheetRow: number; record: Record<string, string> }[] {
   if (!rows.length) return [];
   const headers = rows[0].map((cell) => normalizeHeader(cell));
   const headerRow = expected.some((key) => headers.includes(key));
-  const source = headerRow ? rows.slice(1) : rows;
+  const start = headerRow ? 1 : 0;
   const keys = headerRow ? headers : [...expected];
-  return source
-    .filter((row) => row.some((cell) => cell.trim()))
-    .map((row) => {
-      const record: Record<string, string> = {};
-      keys.forEach((key, index) => {
-        if (!key) return;
-        record[key] = row[index]?.trim() ?? "";
-      });
-      return record;
+  const items: { sheetRow: number; record: Record<string, string> }[] = [];
+  for (let index = start; index < rows.length; index += 1) {
+    const row = rows[index] ?? [];
+    if (!row.some((cell) => cell.trim())) continue;
+    const record: Record<string, string> = {};
+    keys.forEach((key, column) => {
+      if (!key) return;
+      record[key] = row[column]?.trim() ?? "";
     });
+    items.push({ sheetRow: index + 1, record });
+  }
+  return items;
 }
 
 export function daysBetween(fromYmd: string, toYmd: string): number | null {
@@ -164,9 +175,9 @@ export function parseSheetDate(value: string): string | null {
 }
 
 export function importantDatesFrom(rows: string[][], today = vancouverToday()): ImportantDate[] {
-  const records = objectsFrom(rows, ["date", "title", "notes"]);
+  const records = indexedObjects(rows, ["date", "title", "notes"]);
   const items = records
-    .map((row) => {
+    .map(({ record: row, sheetRow }) => {
       const date = row.date ?? "";
       const title = row.title ?? "";
       const notes = row.notes ?? "";
@@ -177,7 +188,7 @@ export function importantDatesFrom(rows: string[][], today = vancouverToday()): 
         : sortKey >= today
           ? "upcoming"
           : "past";
-      return { date, title, notes, sortKey, when };
+      return { date, title, notes, sortKey, when, sheetRow };
     })
     .filter((item): item is ImportantDate => Boolean(item));
 
@@ -222,11 +233,27 @@ export function formatCurrency(raw: string | null): string | null {
   return `$${formatted}`;
 }
 
+/** Compact display for large totals, such as $92.9M. The full amount stays available separately. */
+export function formatCompactCurrency(raw: string | null): string | null {
+  const full = formatCurrency(raw);
+  if (!full) return null;
+  const cleaned = full.replace(/[$,\s]/g, "");
+  if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return full;
+  const value = Number(cleaned);
+  if (!Number.isFinite(value) || Math.abs(value) < 1_000_000) return full;
+  const millions = value / 1_000_000;
+  const digits = Math.abs(millions) >= 100 ? 0 : 1;
+  return `$${millions.toFixed(digits)}M`;
+}
+
 export type AwayAgent = {
   agent: string;
   start: string;
   end: string;
   range: string;
+  notes: string;
+  status: string;
+  sheetRow: number;
 };
 
 const RANGE_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -268,8 +295,8 @@ export function awayAgentsFrom(
   windowDays = 14,
 ): AwayAgent[] {
   const windowEnd = addCalendarDays(today, windowDays);
-  const people = objectsFrom(rows, ["timestamp", "agent", "start_date", "end_date", "notes", "status"])
-    .map((row) => {
+  const people = indexedObjects(rows, ["timestamp", "agent", "start_date", "end_date", "notes", "status"])
+    .map(({ record: row, sheetRow }) => {
       const agent = (row.agent ?? "").trim();
       if (!agent) return null;
       let start = parseSheetDate(row.start_date ?? "");
@@ -279,11 +306,24 @@ export function awayAgentsFrom(
       if (!start || !end) return null;
       if (end < start) [start, end] = [end, start];
       if (end < today || start > windowEnd) return null;
-      return { agent, start, end, range: formatDateRange(start, end) };
+      return {
+        agent,
+        start,
+        end,
+        range: formatDateRange(start, end),
+        notes: row.notes ?? "",
+        status: row.status ?? "",
+        sheetRow,
+      };
     })
     .filter((item): item is AwayAgent => Boolean(item));
 
   return people.sort((a, b) => a.start.localeCompare(b.start) || a.agent.localeCompare(b.agent));
+}
+
+/** Every vacation that has not already ended, so the page can edit later trips too. */
+export function openVacationsFrom(rows: string[][], today = vancouverToday()): AwayAgent[] {
+  return awayAgentsFrom(rows, today, 3650);
 }
 
 export function listingFilesFrom(rows: string[][]): ListingFile[] {
