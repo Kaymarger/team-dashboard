@@ -7,6 +7,7 @@ import {
   formatCurrency,
   importantDatesFrom,
   listingFilesFrom,
+  notaryOptionsFrom,
   outstandingNotaryFrom,
   pendingSubjectsFrom,
   statValueFrom,
@@ -14,6 +15,7 @@ import {
   type AwayAgent,
   type ImportantDate,
   type ListingFile,
+  type NotaryOption,
   type OutstandingNotary,
   type PendingSubject,
 } from "@/lib/sheet-tables";
@@ -29,6 +31,7 @@ export type DashboardData = {
   listingsError: string | null;
   listingFiles: ListingFile[];
   outstandingNotary: OutstandingNotary[];
+  notaryOptions: NotaryOption[];
   pendingSubjects: PendingSubject[];
 };
 
@@ -62,6 +65,7 @@ async function loadSheet(): Promise<Omit<DashboardData, "listings" | "listingsEr
     away: [] as AwayAgent[],
     listingFiles: [],
     outstandingNotary: [],
+    notaryOptions: [] as NotaryOption[],
     pendingSubjects: [],
   };
   try {
@@ -75,6 +79,7 @@ async function loadSheet(): Promise<Omit<DashboardData, "listings" | "listingsEr
       away: awayAgentsFrom(tables.get(tabs.vacation) ?? []),
       listingFiles: listingFilesFrom(tables.get(tabs.listingFiles) ?? []),
       outstandingNotary: outstandingNotaryFrom(tables.get(tabs.outstandingNotary) ?? []),
+      notaryOptions: notaryOptionsFrom(tables.get(tabs.notaryOptions) ?? []),
       pendingSubjects: pendingSubjectsFrom(tables.get(tabs.pendingSubjects) ?? []),
     };
   } catch (error) {

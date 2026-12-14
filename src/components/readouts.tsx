@@ -6,6 +6,7 @@ import {
   parseSheetDate,
   type AwayAgent,
   type ImportantDate,
+  type NotaryOption,
   type OutstandingNotary,
   type PendingSubject,
 } from "@/lib/sheet-tables";
@@ -244,6 +245,59 @@ export function NotaryList({
                   <span className="inline-flex h-5 items-center rounded-full bg-white px-2 font-medium text-[#3f3f3f]">{row.side}</span>
                 ) : null}
                 <span>{sortKey ? formatDateRange(sortKey, sortKey) : row.closingDate || "No closing date"}</span>
+              </p>
+            </div>
+            {label ? <Chip tone={chipTone(label)}>{label}</Chip> : null}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function CompletionList({
+  rows,
+  today,
+  query = "",
+}: {
+  rows: NotaryOption[];
+  today: string;
+  query?: string;
+}) {
+  const shown = rows
+    .filter((row) => includesQuery(query, [row.address, row.side, row.agent, row.client, row.completionDate]))
+    .slice()
+    .sort(
+      (a, b) =>
+        byUrgency(today, parseSheetDate(a.completionDate)) - byUrgency(today, parseSheetDate(b.completionDate)),
+    );
+  if (!shown.length) {
+    return (
+      <EmptyNote icon={Scale}>
+        {query.trim() ? "No completions match that search." : "No completion dates on Notary Options yet."}
+      </EmptyNote>
+    );
+  }
+  return (
+    <ul className="max-h-80 space-y-2 overflow-y-auto">
+      {shown.map((row, index) => {
+        const sortKey = parseSheetDate(row.completionDate);
+        const label = countdownLabel(sortKey, today);
+        const late = Boolean(label?.includes("overdue"));
+        const who = [row.client, row.agent].filter(Boolean).join(" · ");
+        return (
+          <li
+            key={`${row.address}-${row.completionDate}-${index}`}
+            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${late ? "bg-[#fbf6f3] ring-1 ring-[#e4d0c6]" : "bg-[#f7f6f3]"}`}
+          >
+            <DateBadge sortKey={sortKey} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium text-[#1c1c1c]">{row.address || "Address not set"}</p>
+              <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[#716c65]">
+                {row.side ? (
+                  <span className="inline-flex h-5 items-center rounded-full bg-white px-2 font-medium text-[#3f3f3f]">{row.side}</span>
+                ) : null}
+                <span>{who || (sortKey ? formatDateRange(sortKey, sortKey) : row.completionDate || "No completion date")}</span>
               </p>
             </div>
             {label ? <Chip tone={chipTone(label)}>{label}</Chip> : null}

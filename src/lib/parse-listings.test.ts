@@ -6,6 +6,7 @@ import {
   countdownLabel,
   formatCurrency,
   importantDatesFrom,
+  notaryOptionsFrom,
   parseSheetDate,
   statValueFrom,
   transactionsYtdFrom,
@@ -263,6 +264,20 @@ test("new handoff forms write their own tabs", () => {
     ctx,
   );
   assert.equal(sheets.tab, "Request Feature Sheets");
+});
+
+test("notary options read address and completion date headers", () => {
+  const rows = notaryOptionsFrom([
+    ["Address", "Side", "Agent", "Client", "Completion Date"],
+    ["10 Oak St", "Seller", "Cassie Kang", "Lee", "Dec 20, 2026"],
+    ["", "", "", "", ""],
+  ]);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].address, "10 Oak St");
+  assert.equal(rows[0].side, "Seller");
+  assert.equal(rows[0].agent, "Cassie Kang");
+  assert.equal(rows[0].client, "Lee");
+  assert.equal(parseSheetDate(rows[0].completionDate), "2026-12-20");
 });
 
 test("countdown labels use the Vancouver calendar day", () => {

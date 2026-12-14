@@ -53,6 +53,7 @@ export default async function HomePage() {
         listingsFailed={listingsFailed}
         pendingSubjects={data.pendingSubjects}
         outstandingNotary={data.outstandingNotary}
+        notaryOptions={data.notaryOptions}
       />
     </>
   );

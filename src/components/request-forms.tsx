@@ -425,17 +425,17 @@ export function RequestFormPanel({
   listingsFailed,
   pendingSubjects,
   outstandingNotary,
+  notaryOptions,
 }: {
   formId: string;
   listings: ScrapedListing[];
   listingsFailed: boolean;
   pendingSubjects: PendingSubject[];
   outstandingNotary: OutstandingNotary[];
+  notaryOptions: string[];
 }) {
   if (formId === "notary") {
-    const addresses = [
-      ...new Set(outstandingNotary.map((row) => row.address.trim()).filter(Boolean)),
-    ];
+    const addresses = [...new Set(notaryOptions.map((address) => address.trim()).filter(Boolean))];
     return (
       <div className="flex flex-col gap-5">
         <div>

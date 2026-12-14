@@ -75,10 +75,11 @@ export function previewDashboard(): DashboardData | null {
         mediaUrl: "https://example.com/media/nelson",
       },
     ],
-    outstandingNotary: [
-      { address: "216 1777 W 7th Ave, Vancouver", side: "Buyer", closingDate: "Dec 12, 2026" },
-      { address: "1907 E 40th Ave, Vancouver", side: "Seller", closingDate: "Dec 20, 2026" },
-      { address: "90 Tidewater Way, Lions Bay", side: "Seller", closingDate: "Jan 8, 2027" },
+    outstandingNotary: [],
+    notaryOptions: [
+      { address: "216 1777 W 7th Ave, Vancouver", side: "Buyer", agent: "Casey Archibald", client: "Lee", completionDate: "Dec 12, 2026" },
+      { address: "1907 E 40th Ave, Vancouver", side: "Seller", agent: "Cassie Kang", client: "Nguyen", completionDate: "Dec 20, 2026" },
+      { address: "90 Tidewater Way, Lions Bay", side: "Seller", agent: "Kevin Barrett", client: "Patel", completionDate: "Jan 8, 2027" },
     ],
     pendingSubjects: [
       { address: "Queens, Vancouver", agent: "Casey Archibald", subjectRemovalDate: "2026-11-13" },

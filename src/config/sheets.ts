@@ -4,6 +4,7 @@ export const tabs = {
   stats: "Stats",
   listingFiles: "Listing Files",
   outstandingNotary: "Outstanding Notary",
+  notaryOptions: "Notary Options",
   pendingSubjects: "Pending Subjects",
   newListings: "New Listings",
   acceptedOffers: "Accepted Offers",
@@ -28,6 +29,7 @@ export const readTabs = [
   tabs.stats,
   tabs.listingFiles,
   tabs.outstandingNotary,
+  tabs.notaryOptions,
   tabs.pendingSubjects,
   tabs.vacation,
 ] as const;

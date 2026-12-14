@@ -22,10 +22,17 @@ import { ActionBoard } from "@/components/action-board";
 import { ToastHost } from "@/components/form-feedback";
 import { ListingsCard } from "@/components/listings-card";
 import { RecentSubmissions } from "@/components/recent-submissions";
-import { AwayList, NotaryList, PendingList, UpcomingDates } from "@/components/readouts";
+import { AwayList, CompletionList, NotaryList, PendingList, UpcomingDates } from "@/components/readouts";
 import { brand } from "@/config/brand";
 import { quickLinks } from "@/config/links";
-import { parseSheetDate, type AwayAgent, type ImportantDate, type OutstandingNotary, type PendingSubject } from "@/lib/sheet-tables";
+import {
+  parseSheetDate,
+  type AwayAgent,
+  type ImportantDate,
+  type NotaryOption,
+  type OutstandingNotary,
+  type PendingSubject,
+} from "@/lib/sheet-tables";
 
 type ListingRow = {
   address: string;
@@ -115,6 +122,7 @@ export function DashboardShell({
   listingsFailed,
   pendingSubjects,
   outstandingNotary,
+  notaryOptions,
 }: {
   dateLabel: string;
   today: string;
@@ -128,6 +136,7 @@ export function DashboardShell({
   listingsFailed: boolean;
   pendingSubjects: PendingSubject[];
   outstandingNotary: OutstandingNotary[];
+  notaryOptions: NotaryOption[];
 }) {
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
@@ -139,8 +148,8 @@ export function DashboardShell({
     const key = parseSheetDate(row.subjectRemovalDate);
     return Boolean(key && key < today);
   }).length;
-  const completionCount = outstandingNotary.filter((row) => {
-    const key = parseSheetDate(row.closingDate);
+  const completionCount = notaryOptions.filter((row) => {
+    const key = parseSheetDate(row.completionDate);
     return Boolean(key && key >= today);
   }).length;
 
@@ -237,7 +246,7 @@ export function DashboardShell({
           <HeroStat
             label="Upcoming completions"
             value={String(completionCount)}
-            hint="Notary closings still ahead"
+            hint="From Notary Options"
             icon={Scale}
           />
         </div>
@@ -251,6 +260,9 @@ export function DashboardShell({
           </SectionCard>
           <SectionCard icon={ClipboardList} title="Pending Subjects" count={pendingSubjects.length}>
             <PendingList rows={pendingSubjects} today={today} query={query} />
+          </SectionCard>
+          <SectionCard icon={Scale} title="Completions" count={notaryOptions.length}>
+            <CompletionList rows={notaryOptions} today={today} query={query} />
           </SectionCard>
           <SectionCard icon={Scale} title="Outstanding Notary" count={outstandingNotary.length}>
             <NotaryList rows={outstandingNotary} today={today} query={query} />
@@ -267,6 +279,7 @@ export function DashboardShell({
             listingsFailed={listingsFailed}
             pendingSubjects={pendingSubjects}
             outstandingNotary={outstandingNotary}
+            notaryOptions={notaryOptions.map((row) => row.address).filter(Boolean)}
           />
         </section>
 

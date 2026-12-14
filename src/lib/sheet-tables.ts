@@ -21,6 +21,15 @@ export type OutstandingNotary = {
   closingDate: string;
 };
 
+/** A deal on the read-only Notary Options tab. */
+export type NotaryOption = {
+  address: string;
+  side: string;
+  agent: string;
+  client: string;
+  completionDate: string;
+};
+
 export type PendingSubject = {
   address: string;
   agent: string;
@@ -286,6 +295,54 @@ export function listingFilesFrom(rows: string[][]): ListingFile[] {
       strataUrl: row.strata_url ?? "",
       mediaUrl: row.media_url ?? "",
     }));
+}
+
+const ADDRESS_KEYS = ["address", "property", "property_address", "deal"];
+const COMPLETION_KEYS = ["completion_date", "completion", "completiondate", "closing_date", "closing"];
+const SIDE_KEYS = ["side"];
+const AGENT_KEYS = ["agent"];
+const CLIENT_KEYS = ["client", "client_name", "clients"];
+
+function columnIndex(headers: string[], keys: readonly string[]): number {
+  const normalized = headers.map((cell) => normalizeHeader(cell));
+  for (const key of keys) {
+    const index = normalized.indexOf(key);
+    if (index >= 0) return index;
+  }
+  return -1;
+}
+
+function cell(row: string[], index: number): string {
+  if (index < 0) return "";
+  return row[index]?.trim() ?? "";
+}
+
+/**
+ * Notary Options is read-only. Address plus a completion date are taken from
+ * the header row. "Completion Date" and "completion" both match.
+ */
+export function notaryOptionsFrom(rows: string[][]): NotaryOption[] {
+  if (!rows.length) return [];
+  const headers = rows[0] ?? [];
+  const addressIdx = columnIndex(headers, ADDRESS_KEYS);
+  const dateIdx = columnIndex(headers, COMPLETION_KEYS);
+  const headerRow = addressIdx >= 0 || dateIdx >= 0;
+  const data = headerRow ? rows.slice(1) : rows;
+  const addressAt = headerRow ? addressIdx : 0;
+  const dateAt = headerRow ? dateIdx : 1;
+  const sideAt = headerRow ? columnIndex(headers, SIDE_KEYS) : -1;
+  const agentAt = headerRow ? columnIndex(headers, AGENT_KEYS) : -1;
+  const clientAt = headerRow ? columnIndex(headers, CLIENT_KEYS) : -1;
+
+  return data
+    .map((row) => ({
+      address: cell(row, addressAt),
+      side: cell(row, sideAt),
+      agent: cell(row, agentAt),
+      client: cell(row, clientAt),
+      completionDate: cell(row, dateAt),
+    }))
+    .filter((row) => row.address || row.completionDate);
 }
 
 export function outstandingNotaryFrom(rows: string[][]): OutstandingNotary[] {
