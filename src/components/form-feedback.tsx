@@ -1,9 +1,47 @@
 "use client";
 
-import { createContext, useContext } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { Check, Loader2 } from "lucide-react";
+import { rememberSubmission } from "@/components/recent-submissions";
 
 export const CloseFormContext = createContext<(() => void) | null>(null);
+
+type ToastDetail = { message: string; tone: "ok" | "error" };
+
+export function notify(message: string, tone: ToastDetail["tone"]) {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent<ToastDetail>("areg-toast", { detail: { message, tone } }));
+}
+
+export function recordSubmission(title: string, detail = "") {
+  rememberSubmission(title, detail);
+  notify(title === "Request sent." ? "Request sent." : `${title} sent.`, "ok");
+}
+
+export function ToastHost() {
+  const [toast, setToast] = useState<ToastDetail | null>(null);
+
+  useEffect(() => {
+    function onToast(event: Event) {
+      const detail = (event as CustomEvent<ToastDetail>).detail;
+      if (!detail?.message) return;
+      setToast(detail);
+      window.setTimeout(() => setToast((current) => (current === detail ? null : current)), 3200);
+    }
+    window.addEventListener("areg-toast", onToast);
+    return () => window.removeEventListener("areg-toast", onToast);
+  }, []);
+
+  if (!toast) return null;
+  return (
+    <div
+      role="status"
+      className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-[70] w-[min(24rem,calc(100%-2rem))] -translate-x-1/2 rounded-2xl px-4 py-3 text-sm font-medium shadow-[0_12px_40px_rgba(28,28,28,0.18)] ${toast.tone === "error" ? "bg-[#6b3a2e] text-white" : "bg-[#1c1c1c] text-white"}`}
+    >
+      {toast.message}
+    </div>
+  );
+}
 
 export function SubmitButton({ pending }: { pending: boolean }) {
   return (

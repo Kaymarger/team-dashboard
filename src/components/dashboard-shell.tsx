@@ -19,11 +19,13 @@ import {
 } from "lucide-react";
 import { logout } from "@/app/login/actions";
 import { ActionBoard } from "@/components/action-board";
+import { ToastHost } from "@/components/form-feedback";
 import { ListingsCard } from "@/components/listings-card";
+import { RecentSubmissions } from "@/components/recent-submissions";
 import { AwayList, NotaryList, PendingList, UpcomingDates } from "@/components/readouts";
 import { brand } from "@/config/brand";
 import { quickLinks } from "@/config/links";
-import type { AwayAgent, ImportantDate, OutstandingNotary, PendingSubject } from "@/lib/sheet-tables";
+import { parseSheetDate, type AwayAgent, type ImportantDate, type OutstandingNotary, type PendingSubject } from "@/lib/sheet-tables";
 
 type ListingRow = {
   address: string;
@@ -73,22 +75,27 @@ function SectionCard({
 function HeroStat({
   label,
   value,
+  hint,
   icon: Icon,
+  alert,
 }: {
   label: string;
   value: string;
+  hint?: string;
   icon: LucideIcon;
+  alert?: boolean;
 }) {
   return (
-    <section className={`${cardClass} relative min-w-0 overflow-hidden p-5 sm:p-6`}>
-      <span className="absolute top-0 left-0 h-full w-1 bg-[#a8875a]" aria-hidden />
-      <div className="flex items-start justify-between gap-4">
+    <section className={`${cardClass} relative min-w-0 overflow-hidden p-4 sm:p-5`}>
+      <span className={`absolute top-0 left-0 h-full w-1 ${alert ? "bg-[#6b3a2e]" : "bg-[#a8875a]"}`} aria-hidden />
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[0.68rem] font-semibold tracking-[0.16em] text-[#876c47] uppercase">{label}</p>
-          <p className="mt-3 text-3xl font-semibold tracking-tight text-[#1c1c1c] tabular-nums sm:text-4xl">{value}</p>
+          <p className="text-[0.68rem] font-semibold tracking-[0.14em] text-[#876c47] uppercase">{label}</p>
+          <p className="mt-2 text-2xl font-semibold tracking-tight text-[#1c1c1c] tabular-nums sm:text-3xl">{value}</p>
+          {hint ? <p className={`mt-1 text-xs ${alert ? "font-medium text-[#6b3a2e]" : "text-[#716c65]"}`}>{hint}</p> : null}
         </div>
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#f3ece3] text-[#876c47]">
-          <Icon className="size-5" aria-hidden />
+        <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${alert ? "bg-[#f6ebe6] text-[#6b3a2e]" : "bg-[#f3ece3] text-[#876c47]"}`}>
+          <Icon className="size-4" aria-hidden />
         </span>
       </div>
     </section>
@@ -98,6 +105,7 @@ function HeroStat({
 export function DashboardShell({
   dateLabel,
   today,
+  loadedAt,
   ytd,
   teamVolume,
   away,
@@ -110,6 +118,7 @@ export function DashboardShell({
 }: {
   dateLabel: string;
   today: string;
+  loadedAt: string;
   ytd: string | null;
   teamVolume: string | null;
   away: AwayAgent[];
@@ -126,6 +135,14 @@ export function DashboardShell({
     ? listings.filter((listing) => `${listing.address} ${listing.mls}`.toLowerCase().includes(q))
     : listings;
   const upcomingCount = dates.filter((item) => item.when !== "past").length;
+  const overdueCount = pendingSubjects.filter((row) => {
+    const key = parseSheetDate(row.subjectRemovalDate);
+    return Boolean(key && key < today);
+  }).length;
+  const completionCount = outstandingNotary.filter((row) => {
+    const key = parseSheetDate(row.closingDate);
+    return Boolean(key && key >= today);
+  }).length;
 
   return (
     <div className="overflow-x-clip">
@@ -151,7 +168,7 @@ export function DashboardShell({
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search listings and actions"
+                placeholder="Search"
                 className={searchClass}
               />
             </label>
@@ -175,38 +192,74 @@ export function DashboardShell({
               className={searchClass}
             />
           </label>
+          <nav aria-label="Sections" className="flex gap-2 overflow-x-auto pb-3">
+            {[
+              ["#overview", "Overview"],
+              ["#schedule", "Schedule"],
+              ["#actions", "Actions"],
+              ["#current-listings", "Listings"],
+            ].map(([href, label]) => (
+              <a
+                key={href}
+                href={href}
+                className="inline-flex h-9 shrink-0 items-center rounded-full bg-[#f6f3ee] px-3 text-sm font-medium text-[#3f3f3f] transition hover:bg-[#f3ece3] hover:text-[#1c1c1c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8875a]"
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
         </div>
       </header>
+      <ToastHost />
 
       <div className="mx-auto flex w-full min-w-0 max-w-[1200px] flex-col gap-8 pt-6 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] sm:px-6 sm:pt-8 sm:pb-10">
         <div id="overview" className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-[#1c1c1c] sm:text-3xl">Team Overview</h1>
-            <p className="mt-1 text-sm text-[#716c65]">{dateLabel}</p>
+            <p className="mt-1 text-sm text-[#716c65]">
+              {dateLabel}
+              <span className="mx-1.5 text-[#c4b8a8]">·</span>
+              Updated {loadedAt}
+            </p>
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <HeroStat label="Transactions YTD" value={ytd ?? "—"} icon={TrendingUp} />
           <HeroStat label="Team Volume YTD" value={teamVolume ?? "—"} icon={DollarSign} />
+          <HeroStat
+            label="Pending subjects"
+            value={String(pendingSubjects.length)}
+            hint={overdueCount ? `${overdueCount} overdue` : "None overdue"}
+            icon={ClipboardList}
+            alert={overdueCount > 0}
+          />
+          <HeroStat
+            label="Upcoming completions"
+            value={String(completionCount)}
+            hint="Notary closings still ahead"
+            icon={Scale}
+          />
         </div>
 
-        <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div id="schedule" className="grid scroll-mt-28 items-start gap-4 lg:grid-cols-2">
           <SectionCard icon={CalendarDays} title="Important Dates" count={upcomingCount}>
-            <UpcomingDates dates={dates} today={today} />
+            <UpcomingDates dates={dates} today={today} query={query} />
           </SectionCard>
           <SectionCard icon={Plane} title="Out of Town" count={away.length}>
-            <AwayList people={away} today={today} />
+            <AwayList people={away} today={today} query={query} />
           </SectionCard>
           <SectionCard icon={ClipboardList} title="Pending Subjects" count={pendingSubjects.length}>
-            <PendingList rows={pendingSubjects} today={today} />
+            <PendingList rows={pendingSubjects} today={today} query={query} />
           </SectionCard>
           <SectionCard icon={Scale} title="Outstanding Notary" count={outstandingNotary.length}>
-            <NotaryList rows={outstandingNotary} today={today} />
+            <NotaryList rows={outstandingNotary} today={today} query={query} />
           </SectionCard>
         </div>
 
-        <section className="min-w-0">
+        <RecentSubmissions />
+
+        <section id="actions" className="min-w-0 scroll-mt-28">
           <h2 className="mb-3 text-sm font-semibold tracking-tight text-[#1c1c1c]">Actions</h2>
           <ActionBoard
             query={query}

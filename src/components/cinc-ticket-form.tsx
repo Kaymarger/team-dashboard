@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { SubmitButton, SuccessState } from "@/components/form-feedback";
+import { notify, recordSubmission, SubmitButton, SuccessState } from "@/components/form-feedback";
 import { AgentField, controlClass, Field } from "@/components/fields";
 import { MAX_ENCODED_CHARS, MAX_SCREENSHOTS } from "@/lib/ticket-images";
 
@@ -80,16 +80,18 @@ export function CincTicketForm() {
       });
       const body = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
-        setNotice({ status: "error", message: body.error || "The request could not be sent." });
+        const message = body.error || "The request could not be sent.";
+        setNotice({ status: "error", message });
+        notify(message, "error");
         return;
       }
       form.reset();
+      recordSubmission("Send CINC Support Ticket", issue.slice(0, 80));
       setNotice({ status: "success", message: "Request sent." });
     } catch (error) {
-      setNotice({
-        status: "error",
-        message: error instanceof Error ? error.message : "The request could not be sent.",
-      });
+      const message = error instanceof Error ? error.message : "The request could not be sent.";
+      setNotice({ status: "error", message });
+      notify(message, "error");
     } finally {
       setPending(false);
     }

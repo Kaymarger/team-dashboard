@@ -1,6 +1,7 @@
 import { CalendarDays, Plane, Scale, ClipboardList } from "lucide-react";
 import {
   countdownLabel,
+  daysBetween,
   formatDateRange,
   parseSheetDate,
   type AwayAgent,
@@ -20,11 +21,12 @@ function dateParts(sortKey: string | null): { month: string; day: string } | nul
   return { month, day: String(Number(match[3])) };
 }
 
-function Chip({ children, tone }: { children: string; tone: "now" | "soon" | "quiet" }) {
+function Chip({ children, tone }: { children: string; tone: "now" | "soon" | "quiet" | "late" }) {
   const tones = {
     now: "bg-[#1c1c1c] text-white",
     soon: "bg-[#f3ece3] text-[#876c47]",
     quiet: "bg-[#f4f2ee] text-[#3f3f3f]",
+    late: "bg-[#f6ebe6] text-[#6b3a2e]",
   };
   return (
     <span className={`inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-[0.7rem] font-medium ${tones[tone]}`}>
@@ -33,10 +35,22 @@ function Chip({ children, tone }: { children: string; tone: "now" | "soon" | "qu
   );
 }
 
-function chipTone(label: string): "now" | "soon" | "quiet" {
+function chipTone(label: string): "now" | "soon" | "quiet" | "late" {
+  if (label.includes("overdue")) return "late";
   if (label === "Today" || label === "Tomorrow" || label === "Away now") return "now";
   if (label.startsWith("In ") && Number(label.split(" ")[1]) <= 7) return "soon";
   return "quiet";
+}
+
+function includesQuery(query: string, parts: string[]): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return parts.join(" ").toLowerCase().includes(q);
+}
+
+function byUrgency(today: string, key: string | null): number {
+  if (!key) return 10_000;
+  return daysBetween(today, key) ?? 10_000;
 }
 
 function DateBadge({ sortKey, fallback }: { sortKey: string | null; fallback?: string }) {
@@ -62,10 +76,25 @@ function EmptyNote({ icon: Icon, children }: { icon: typeof CalendarDays; childr
   );
 }
 
-export function UpcomingDates({ dates, today }: { dates: ImportantDate[]; today: string }) {
-  const upcoming = dates.filter((item) => item.when !== "past").slice(0, 5);
+export function UpcomingDates({
+  dates,
+  today,
+  query = "",
+}: {
+  dates: ImportantDate[];
+  today: string;
+  query?: string;
+}) {
+  const upcoming = dates
+    .filter((item) => item.when !== "past")
+    .filter((item) => includesQuery(query, [item.title, item.notes, item.date]))
+    .slice(0, 6);
   if (!upcoming.length) {
-    return <EmptyNote icon={CalendarDays}>Nothing on the calendar yet.</EmptyNote>;
+    return (
+      <EmptyNote icon={CalendarDays}>
+        {query.trim() ? "No dates match that search." : "Nothing on the calendar yet."}
+      </EmptyNote>
+    );
   }
   return (
     <ul className="space-y-2">
@@ -86,13 +115,26 @@ export function UpcomingDates({ dates, today }: { dates: ImportantDate[]; today:
   );
 }
 
-export function AwayList({ people, today }: { people: AwayAgent[]; today: string }) {
-  if (!people.length) {
-    return <EmptyNote icon={Plane}>No one is away in the next two weeks.</EmptyNote>;
+export function AwayList({
+  people,
+  today,
+  query = "",
+}: {
+  people: AwayAgent[];
+  today: string;
+  query?: string;
+}) {
+  const shown = people.filter((person) => includesQuery(query, [person.agent, person.range]));
+  if (!shown.length) {
+    return (
+      <EmptyNote icon={Plane}>
+        {query.trim() ? "No one matches that search." : "No one is away in the next two weeks."}
+      </EmptyNote>
+    );
   }
   return (
     <ul className="space-y-2">
-      {people.map((person) => {
+      {shown.map((person) => {
         const awayNow = person.start <= today && person.end >= today;
         const label = awayNow ? "Away now" : countdownLabel(person.start, today);
         return (
@@ -110,17 +152,41 @@ export function AwayList({ people, today }: { people: AwayAgent[]; today: string
   );
 }
 
-export function PendingList({ rows, today }: { rows: PendingSubject[]; today: string }) {
-  if (!rows.length) {
-    return <EmptyNote icon={ClipboardList}>No subjects are pending.</EmptyNote>;
+export function PendingList({
+  rows,
+  today,
+  query = "",
+}: {
+  rows: PendingSubject[];
+  today: string;
+  query?: string;
+}) {
+  const shown = rows
+    .filter((row) => includesQuery(query, [row.address, row.agent, row.subjectRemovalDate]))
+    .slice()
+    .sort(
+      (a, b) =>
+        byUrgency(today, parseSheetDate(a.subjectRemovalDate)) -
+        byUrgency(today, parseSheetDate(b.subjectRemovalDate)),
+    );
+  if (!shown.length) {
+    return (
+      <EmptyNote icon={ClipboardList}>
+        {query.trim() ? "No subjects match that search." : "No subjects are pending."}
+      </EmptyNote>
+    );
   }
   return (
     <ul className="max-h-80 space-y-2 overflow-y-auto">
-      {rows.map((row, index) => {
+      {shown.map((row, index) => {
         const sortKey = parseSheetDate(row.subjectRemovalDate);
         const label = countdownLabel(sortKey, today);
+        const late = Boolean(label?.includes("overdue"));
         return (
-          <li key={`${row.address}-${row.agent}-${index}`} className="flex items-center gap-3 rounded-xl bg-[#f7f6f3] px-3 py-2.5">
+          <li
+            key={`${row.address}-${row.agent}-${index}`}
+            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${late ? "bg-[#fbf6f3] ring-1 ring-[#e4d0c6]" : "bg-[#f7f6f3]"}`}
+          >
             <DateBadge sortKey={sortKey} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-[#1c1c1c]">{row.address || "Address not set"}</p>
@@ -137,17 +203,39 @@ export function PendingList({ rows, today }: { rows: PendingSubject[]; today: st
   );
 }
 
-export function NotaryList({ rows, today }: { rows: OutstandingNotary[]; today: string }) {
-  if (!rows.length) {
-    return <EmptyNote icon={Scale}>None outstanding.</EmptyNote>;
+export function NotaryList({
+  rows,
+  today,
+  query = "",
+}: {
+  rows: OutstandingNotary[];
+  today: string;
+  query?: string;
+}) {
+  const shown = rows
+    .filter((row) => includesQuery(query, [row.address, row.side, row.closingDate]))
+    .slice()
+    .sort(
+      (a, b) => byUrgency(today, parseSheetDate(a.closingDate)) - byUrgency(today, parseSheetDate(b.closingDate)),
+    );
+  if (!shown.length) {
+    return (
+      <EmptyNote icon={Scale}>
+        {query.trim() ? "No files match that search." : "None outstanding."}
+      </EmptyNote>
+    );
   }
   return (
     <ul className="max-h-80 space-y-2 overflow-y-auto">
-      {rows.map((row, index) => {
+      {shown.map((row, index) => {
         const sortKey = parseSheetDate(row.closingDate);
         const label = countdownLabel(sortKey, today);
+        const late = Boolean(label?.includes("overdue"));
         return (
-          <li key={`${row.address}-${index}`} className="flex items-center gap-3 rounded-xl bg-[#f7f6f3] px-3 py-2.5">
+          <li
+            key={`${row.address}-${index}`}
+            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${late ? "bg-[#fbf6f3] ring-1 ring-[#e4d0c6]" : "bg-[#f7f6f3]"}`}
+          >
             <DateBadge sortKey={sortKey} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-[#1c1c1c]">{row.address || "Address not set"}</p>

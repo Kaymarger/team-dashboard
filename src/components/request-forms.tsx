@@ -2,7 +2,7 @@
 
 import { useActionState, useRef, useState, type ReactNode } from "react";
 import { submitTeamRequest, type FormState } from "@/app/actions";
-import { SubmitButton, SuccessState } from "@/components/form-feedback";
+import { notify, recordSubmission, SubmitButton, SuccessState } from "@/components/form-feedback";
 import { AgentField, controlClass, Field, SegmentedChoices } from "@/components/fields";
 import {
   buildingTypes,
@@ -73,7 +73,10 @@ function FormRound({
       const result = await submitTeamRequest(prev, formData);
       if (result.status === "success") {
         formRef.current?.reset();
+        recordSubmission(title);
         onSuccess?.();
+      } else {
+        notify(result.message, "error");
       }
       return result;
     },

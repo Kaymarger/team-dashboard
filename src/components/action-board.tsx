@@ -21,6 +21,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { CopyLink } from "@/components/copy-link";
 import { CloseFormContext } from "@/components/form-feedback";
 import { RequestFormPanel } from "@/components/request-forms";
 import { openHouseLink } from "@/config/links";
@@ -92,14 +93,7 @@ function ListingFileDialog({
           >
             <span className="min-w-0 text-sm font-medium break-words text-[#1c1c1c]">{listing.address}</span>
             {href ? (
-              <a
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-[#1f2326] px-3 text-sm font-medium text-[#1f2326] hover:bg-[#1f2326] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8875a]"
-              >
-                {linkLabel}
-              </a>
+              <CopyLink href={href} label={linkLabel} />
             ) : (
               <span className="text-sm text-[#716c65]">Not available yet</span>
             )}
@@ -148,7 +142,7 @@ export function ActionBoard({
 
   return (
     <>
-      <section id="actions" aria-label="Actions" className="min-w-0">
+      <section aria-label="Actions" className="min-w-0">
         {visibleTiles.length === 0 ? (
           <p className="text-sm text-[#716c65]">No actions match that search.</p>
         ) : (

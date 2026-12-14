@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { ChevronDown, Home } from "lucide-react";
+import { CopyLink } from "@/components/copy-link";
 
 type ListingRow = {
   address: string;
@@ -10,9 +11,6 @@ type ListingRow = {
   strataUrl: string;
   mediaUrl: string;
 };
-
-const pillClass =
-  "inline-flex h-11 items-center justify-center rounded-full border border-[#1c1c1c] bg-white px-3 text-sm font-medium text-[#1c1c1c] transition duration-200 hover:bg-[#1c1c1c] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8875a]";
 
 export function ListingsCard({
   listings,
@@ -85,11 +83,7 @@ export function ListingsCard({
               <div className="overflow-hidden">
                 <div className="flex flex-wrap gap-2 px-3 pt-1 pb-3">
                   {links.length ? (
-                    links.map((item) => (
-                      <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" className={pillClass}>
-                        {item.label}
-                      </a>
-                    ))
+                    links.map((item) => <CopyLink key={item.label} href={item.href} label={item.label} />)
                   ) : (
                     <span className="text-sm text-[#716c65]">Not available yet</span>
                   )}

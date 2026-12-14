@@ -65,8 +65,8 @@ export function countdownLabel(target: string | null, today: string): string | n
   if (days === 0) return "Today";
   if (days === 1) return "Tomorrow";
   if (days > 1) return `In ${days} days`;
-  if (days === -1) return "Yesterday";
-  return `${Math.abs(days)} days ago`;
+  if (days === -1) return "1 day overdue";
+  return `${Math.abs(days)} days overdue`;
 }
 
 export function vancouverToday(now = new Date()): string {

@@ -269,7 +269,8 @@ test("countdown labels use the Vancouver calendar day", () => {
   assert.equal(countdownLabel("2026-11-25", "2026-11-25"), "Today");
   assert.equal(countdownLabel("2026-11-26", "2026-11-25"), "Tomorrow");
   assert.equal(countdownLabel("2026-11-29", "2026-11-25"), "In 4 days");
-  assert.equal(countdownLabel("2026-11-24", "2026-11-25"), "Yesterday");
+  assert.equal(countdownLabel("2026-11-24", "2026-11-25"), "1 day overdue");
+  assert.equal(countdownLabel("2026-11-13", "2026-11-25"), "12 days overdue");
 });
 
 test("team volume is currency and read from team_volume_ytd", () => {
