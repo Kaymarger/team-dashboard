@@ -6,7 +6,10 @@ import {
   countdownLabel,
   formatCurrency,
   importantDatesFrom,
+  notaryOptionsFrom,
   parseSheetDate,
+  pendingSubjectsFrom,
+  shownPendingSubjects,
   statValueFrom,
   transactionsYtdFrom,
 } from "./sheet-tables";
@@ -89,6 +92,20 @@ test("important dates show upcoming first", () => {
   );
   assert.equal(dates[0].when, "upcoming");
   assert.equal(dates[3].when, "past");
+});
+
+test("past pending subjects stay hidden unless the row says extend", () => {
+  const rows = pendingSubjectsFrom([
+    ["address", "agent", "subject_removal_date", "notes", "status"],
+    ["Queens, Vancouver", "Casey Archibald", "2026-11-13", "", ""],
+    ["McMullen, Vancouver", "Cassie Kang", "2026-12-05", "SR extended", ""],
+    ["103 108 W Esplanade", "Kevin Barrett", "2026-12-18", "", ""],
+    ["Hold file", "Ann-Marie Copping", "2026-12-01", "", "Extend requested"],
+  ]);
+  assert.deepEqual(
+    shownPendingSubjects(rows, "2026-12-15").map((row) => row.address),
+    ["McMullen, Vancouver", "103 108 W Esplanade", "Hold file"],
+  );
 });
 
 test("stats row reads transactions_ytd", () => {
@@ -265,11 +282,26 @@ test("new handoff forms write their own tabs", () => {
   assert.equal(sheets.tab, "Request Feature Sheets");
 });
 
+test("notary options read address and completion date headers", () => {
+  const rows = notaryOptionsFrom([
+    ["Address", "Side", "Agent", "Client", "Completion Date"],
+    ["10 Oak St", "Seller", "Cassie Kang", "Lee", "Dec 20, 2026"],
+    ["", "", "", "", ""],
+  ]);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].address, "10 Oak St");
+  assert.equal(rows[0].side, "Seller");
+  assert.equal(rows[0].agent, "Cassie Kang");
+  assert.equal(rows[0].client, "Lee");
+  assert.equal(parseSheetDate(rows[0].completionDate), "2026-12-20");
+});
+
 test("countdown labels use the Vancouver calendar day", () => {
   assert.equal(countdownLabel("2026-11-25", "2026-11-25"), "Today");
   assert.equal(countdownLabel("2026-11-26", "2026-11-25"), "Tomorrow");
   assert.equal(countdownLabel("2026-11-29", "2026-11-25"), "In 4 days");
-  assert.equal(countdownLabel("2026-11-24", "2026-11-25"), "Yesterday");
+  assert.equal(countdownLabel("2026-11-24", "2026-11-25"), "1 day overdue");
+  assert.equal(countdownLabel("2026-11-13", "2026-11-25"), "12 days overdue");
 });
 
 test("team volume is currency and read from team_volume_ytd", () => {

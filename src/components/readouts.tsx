@@ -1,10 +1,16 @@
-import { CalendarDays, Plane, Scale, ClipboardList } from "lucide-react";
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { AlertTriangle, CalendarDays, CalendarOff, CheckCircle2, Clock, Plane, Scale, ClipboardList } from "lucide-react";
 import {
   countdownLabel,
+  pendingMentionsExtend,
+  daysBetween,
   formatDateRange,
   parseSheetDate,
   type AwayAgent,
   type ImportantDate,
+  type NotaryOption,
   type OutstandingNotary,
   type PendingSubject,
 } from "@/lib/sheet-tables";
@@ -20,65 +26,118 @@ function dateParts(sortKey: string | null): { month: string; day: string } | nul
   return { month, day: String(Number(match[3])) };
 }
 
-function Chip({ children, tone }: { children: string; tone: "now" | "soon" | "quiet" }) {
-  const tones = {
-    now: "bg-[#1c1c1c] text-white",
-    soon: "bg-[#f3ece3] text-[#876c47]",
-    quiet: "bg-[#f4f2ee] text-[#3f3f3f]",
-  };
+export function StatusPill({ label }: { label: string }) {
+  const late = label.includes("overdue");
+  const distinct = label === "Extended" || label === "Away now";
+  const missing = label === "No date";
+  const soon =
+    !distinct &&
+    (label === "Today" ||
+      label === "Tomorrow" ||
+      (label.startsWith("In ") && Number(label.split(" ")[1]) <= 7));
+  const Icon = late ? AlertTriangle : missing ? CalendarOff : soon || distinct ? Clock : CheckCircle2;
+  const tone = late
+    ? "border border-[#FECACA] bg-[#5C1A1A] text-[#FECACA]"
+    : distinct
+      ? "border border-[#C4B5FD] bg-[rgba(139,92,246,0.22)] text-[#E9D5FF]"
+      : missing
+        ? "border border-[#94A3B8] bg-[#243044] text-[#E2E8F0]"
+        : soon
+          ? "border border-[#93C5FD] bg-[rgba(59,130,246,0.18)] text-[#93C5FD]"
+          : "border border-[#86EFAC] bg-[#0F3D24] text-[#BBF7D0]";
   return (
-    <span className={`inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-[0.7rem] font-medium ${tones[tone]}`}>
-      {children}
+    <span className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-base font-semibold ${tone}`}>
+      <Icon className="size-4" aria-hidden />
+      {label}
     </span>
   );
 }
 
-function chipTone(label: string): "now" | "soon" | "quiet" {
-  if (label === "Today" || label === "Tomorrow" || label === "Away now") return "now";
-  if (label.startsWith("In ") && Number(label.split(" ")[1]) <= 7) return "soon";
-  return "quiet";
+function ShowMore({ count, children }: { count: number; children: (limit: number) => ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const limit = open ? count : Math.min(count, 6);
+  return (
+    <div>
+      {children(limit)}
+      {count > 6 ? (
+        <button
+          type="button"
+          className="mt-3 inline-flex min-h-11 items-center rounded-full border border-[#5A7190] bg-[#111C33] px-4 text-base font-semibold text-[#F1F5F9] transition hover:bg-[#1E3A5F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD] focus-visible:ring-offset-2"
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? "Show fewer" : `Show all (${count})`}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+function includesQuery(query: string, parts: string[]): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return parts.join(" ").toLowerCase().includes(q);
+}
+
+function byUrgency(today: string, key: string | null): number {
+  if (!key) return 10_000;
+  return daysBetween(today, key) ?? 10_000;
 }
 
 function DateBadge({ sortKey, fallback }: { sortKey: string | null; fallback?: string }) {
   const parts = dateParts(sortKey);
   return (
-    <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-[#f6f3ee]">
-      <span className="text-[0.6rem] font-semibold tracking-[0.14em] text-[#876c47] uppercase">
+    <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-[#5A7190] bg-[#16233F]">
+      <span className="text-xs font-semibold tracking-wide text-[#F1F5F9] uppercase">
         {parts?.month ?? "Date"}
       </span>
-      <span className="text-base leading-none font-semibold text-[#1c1c1c]">{parts?.day ?? fallback ?? "—"}</span>
+      <span className="text-base leading-none font-semibold text-[#F1F5F9]">{parts?.day ?? fallback ?? "—"}</span>
     </span>
   );
 }
 
 function EmptyNote({ icon: Icon, children }: { icon: typeof CalendarDays; children: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-[#f7f6f3] px-3 py-3">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#876c47] shadow-[0_1px_2px_rgba(28,28,28,0.04)]">
-        <Icon className="size-4" aria-hidden />
+    <div className="flex items-center gap-3 rounded-xl border border-[#5A7190] bg-[#16233F] px-3 py-2">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#1D4ED8] text-white">
+        <Icon className="size-5" aria-hidden />
       </span>
-      <p className="text-sm text-[#716c65]">{children}</p>
+      <p className="text-base text-[#F1F5F9]">{children}</p>
     </div>
   );
 }
 
-export function UpcomingDates({ dates, today }: { dates: ImportantDate[]; today: string }) {
-  const upcoming = dates.filter((item) => item.when !== "past").slice(0, 5);
+export function UpcomingDates({
+  dates,
+  today,
+  query = "",
+}: {
+  dates: ImportantDate[];
+  today: string;
+  query?: string;
+}) {
+  const upcoming = dates
+    .filter((item) => item.when !== "past")
+    .filter((item) => includesQuery(query, [item.title, item.notes, item.date]))
+    .slice(0, 6);
   if (!upcoming.length) {
-    return <EmptyNote icon={CalendarDays}>Nothing on the calendar yet.</EmptyNote>;
+    return (
+      <EmptyNote icon={CalendarDays}>
+        {query.trim() ? "No dates match that search." : "Nothing on the calendar yet."}
+      </EmptyNote>
+    );
   }
   return (
     <ul className="space-y-2">
       {upcoming.map((item, index) => {
         const label = countdownLabel(item.sortKey, today);
         return (
-          <li key={`${item.date}-${item.title}-${index}`} className="flex items-center gap-3 rounded-xl bg-[#f7f6f3] px-3 py-2.5">
+          <li key={`${item.date}-${item.title}-${index}`} className="flex items-center gap-3 rounded-xl bg-[#16233F] px-3 py-2.5">
             <DateBadge sortKey={item.sortKey} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-[#1c1c1c]">{item.title || "Untitled"}</p>
-              {item.notes ? <p className="mt-0.5 line-clamp-1 text-xs text-[#716c65]">{item.notes}</p> : null}
+              <p className="text-base font-semibold break-words text-[#F1F5F9]">{item.title || "Untitled"}</p>
+              {item.notes ? <p className="mt-0.5 line-clamp-1 text-base text-[#CBD5E1]">{item.notes}</p> : null}
             </div>
-            {label ? <Chip tone={chipTone(label)}>{label}</Chip> : null}
+            {label ? <StatusPill label={label} /> : null}
           </li>
         );
       })}
@@ -86,23 +145,36 @@ export function UpcomingDates({ dates, today }: { dates: ImportantDate[]; today:
   );
 }
 
-export function AwayList({ people, today }: { people: AwayAgent[]; today: string }) {
-  if (!people.length) {
-    return <EmptyNote icon={Plane}>No one is away in the next two weeks.</EmptyNote>;
+export function AwayList({
+  people,
+  today,
+  query = "",
+}: {
+  people: AwayAgent[];
+  today: string;
+  query?: string;
+}) {
+  const shown = people.filter((person) => includesQuery(query, [person.agent, person.range]));
+  if (!shown.length) {
+    return (
+      <EmptyNote icon={Plane}>
+        {query.trim() ? "No one matches that search." : "No one is away in the next two weeks."}
+      </EmptyNote>
+    );
   }
   return (
     <ul className="space-y-2">
-      {people.map((person) => {
+      {shown.map((person) => {
         const awayNow = person.start <= today && person.end >= today;
         const label = awayNow ? "Away now" : countdownLabel(person.start, today);
         return (
-          <li key={`${person.agent}:${person.start}:${person.end}`} className="flex items-center gap-3 rounded-xl bg-[#f7f6f3] px-3 py-2.5">
+          <li key={`${person.agent}:${person.start}:${person.end}`} className="flex items-center gap-3 rounded-xl bg-[#16233F] px-3 py-2.5">
             <DateBadge sortKey={person.start} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-[#1c1c1c]">{person.agent}</p>
-              <p className="mt-0.5 text-xs text-[#716c65]">{person.range}</p>
+              <p className="text-base font-semibold break-words text-[#F1F5F9]">{person.agent}</p>
+              <p className="mt-0.5 text-base text-[#CBD5E1]">{person.range}</p>
             </div>
-            {label ? <Chip tone={chipTone(label)}>{label}</Chip> : null}
+            {label ? <StatusPill label={label} /> : null}
           </li>
         );
       })}
@@ -110,72 +182,207 @@ export function AwayList({ people, today }: { people: AwayAgent[]; today: string
   );
 }
 
-export function PendingList({ rows, today }: { rows: PendingSubject[]; today: string }) {
-  if (!rows.length) {
-    return <EmptyNote icon={ClipboardList}>No subjects are pending.</EmptyNote>;
+export function PendingList({
+  rows,
+  today,
+  query = "",
+}: {
+  rows: PendingSubject[];
+  today: string;
+  query?: string;
+}) {
+  const shown = rows
+    .filter((row) => includesQuery(query, [row.address, row.agent, row.subjectRemovalDate]))
+    .slice()
+    .sort(
+      (a, b) =>
+        byUrgency(today, parseSheetDate(a.subjectRemovalDate)) -
+        byUrgency(today, parseSheetDate(b.subjectRemovalDate)),
+    );
+  if (!shown.length) {
+    return (
+      <EmptyNote icon={ClipboardList}>
+        {query.trim() ? "No subjects match that search." : "No subjects are pending."}
+      </EmptyNote>
+    );
   }
   return (
-    <ul className="max-h-80 space-y-2 overflow-y-auto">
-      {rows.map((row, index) => {
+    <ShowMore count={shown.length}>
+      {(limit) => (
+    <ul className="space-y-2">
+      {shown.slice(0, limit).map((row, index) => {
         const sortKey = parseSheetDate(row.subjectRemovalDate);
-        const label = countdownLabel(sortKey, today);
+        const countdown = countdownLabel(sortKey, today);
+        const extended = Boolean(countdown?.includes("overdue") && pendingMentionsExtend(row));
+        const label = extended ? "Extended" : countdown;
+        const late = Boolean(label?.includes("overdue"));
         return (
-          <li key={`${row.address}-${row.agent}-${index}`} className="flex items-center gap-3 rounded-xl bg-[#f7f6f3] px-3 py-2.5">
+          <li
+            key={`${row.address}-${row.agent}-${index}`}
+            className={`flex items-start gap-3 rounded-xl border px-3 py-3 shadow-[0_1px_2px_rgba(11,31,58,0.04)] ${late ? "border-[#5A7190] bg-[#3F1515]" : "border-[#5A7190] bg-[#16233F]"}`}
+          >
             <DateBadge sortKey={sortKey} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-[#1c1c1c]">{row.address || "Address not set"}</p>
-              <p className="mt-0.5 truncate text-xs text-[#716c65]">
+              <p className="text-base font-semibold break-words text-[#F1F5F9]">{row.address || "Address not set"}</p>
+              <p className="mt-0.5 text-base break-words text-[#CBD5E1]">
                 {row.agent || "Agent not set"}
                 {sortKey ? ` · ${formatDateRange(sortKey, sortKey)}` : row.subjectRemovalDate ? ` · ${row.subjectRemovalDate}` : ""}
               </p>
             </div>
-            {label ? <Chip tone={chipTone(label)}>{label}</Chip> : null}
+            {label ? <StatusPill label={label} /> : null}
           </li>
         );
       })}
     </ul>
+      )}
+    </ShowMore>
   );
 }
 
-export function NotaryList({ rows, today }: { rows: OutstandingNotary[]; today: string }) {
-  if (!rows.length) {
-    return <EmptyNote icon={Scale}>None outstanding.</EmptyNote>;
+export function NotaryList({
+  rows,
+  today,
+  query = "",
+}: {
+  rows: OutstandingNotary[];
+  today: string;
+  query?: string;
+}) {
+  const shown = rows
+    .filter((row) => includesQuery(query, [row.address, row.side, row.closingDate]))
+    .slice()
+    .sort(
+      (a, b) => byUrgency(today, parseSheetDate(a.closingDate)) - byUrgency(today, parseSheetDate(b.closingDate)),
+    );
+  if (!shown.length) {
+    return (
+      <EmptyNote icon={Scale}>
+        {query.trim() ? "No files match that search." : "No deals are missing notary info."}
+      </EmptyNote>
+    );
   }
   return (
-    <ul className="max-h-80 space-y-2 overflow-y-auto">
-      {rows.map((row, index) => {
+    <ShowMore count={shown.length}>
+      {(limit) => (
+    <ul className="space-y-2">
+      {shown.slice(0, limit).map((row, index) => {
         const sortKey = parseSheetDate(row.closingDate);
         const label = countdownLabel(sortKey, today);
+        const late = Boolean(label?.includes("overdue"));
         return (
-          <li key={`${row.address}-${index}`} className="flex items-center gap-3 rounded-xl bg-[#f7f6f3] px-3 py-2.5">
+          <li
+            key={`${row.address}-${index}`}
+            className={`flex items-start gap-3 rounded-xl border px-3 py-3 shadow-[0_1px_2px_rgba(11,31,58,0.04)] ${late ? "border-[#5A7190] bg-[#3F1515]" : "border-[#5A7190] bg-[#16233F]"}`}
+          >
             <DateBadge sortKey={sortKey} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-[#1c1c1c]">{row.address || "Address not set"}</p>
-              <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[#716c65]">
+              <p className="text-base font-semibold break-words text-[#F1F5F9]">{row.address || "Address not set"}</p>
+              <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-base text-[#CBD5E1]">
                 {row.side ? (
-                  <span className="inline-flex h-5 items-center rounded-full bg-white px-2 font-medium text-[#3f3f3f]">{row.side}</span>
+                  <span className="inline-flex h-5 items-center rounded-full bg-[#111C33] px-2 font-medium text-[#CBD5E1]">{row.side}</span>
                 ) : null}
                 <span>{sortKey ? formatDateRange(sortKey, sortKey) : row.closingDate || "No closing date"}</span>
               </p>
             </div>
-            {label ? <Chip tone={chipTone(label)}>{label}</Chip> : null}
+            {label ? <StatusPill label={label} /> : null}
           </li>
         );
       })}
     </ul>
+      )}
+    </ShowMore>
+  );
+}
+
+export function CompletionList({
+  rows,
+  today,
+  query = "",
+}: {
+  rows: NotaryOption[];
+  today: string;
+  query?: string;
+}) {
+  const shown = rows
+    .filter((row) => includesQuery(query, [row.address, row.side, row.agent, row.client, row.completionDate]))
+    .slice()
+    .sort(
+      (a, b) =>
+        byUrgency(today, parseSheetDate(a.completionDate)) - byUrgency(today, parseSheetDate(b.completionDate)),
+    );
+  if (!shown.length) {
+    return (
+      <EmptyNote icon={Scale}>
+        {query.trim() ? "No completions match that search." : "No deals on Notary Options yet."}
+      </EmptyNote>
+    );
+  }
+  const dated = shown.filter((row) => parseSheetDate(row.completionDate));
+  const undated = shown.filter((row) => !parseSheetDate(row.completionDate));
+  return (
+    <div className="space-y-4">
+      <div>
+        <h3 className="mb-2 text-base font-semibold text-[#F1F5F9]">With a completion date ({dated.length})</h3>
+        {dated.length ? (
+          <ShowMore count={dated.length}>
+            {(limit) => (
+              <ul className="space-y-2">
+                {dated.slice(0, limit).map((row, index) => {
+                  const sortKey = parseSheetDate(row.completionDate);
+                  const label = countdownLabel(sortKey, today) ?? "No date";
+                  const late = label.includes("overdue");
+                  const who = [row.client, row.agent, row.side].filter(Boolean).join(" · ");
+                  return (
+                    <li
+                      key={`${row.address}-${row.completionDate}-${index}`}
+                      className={`flex items-start gap-3 rounded-xl border px-3 py-3 shadow-[0_1px_2px_rgba(11,31,58,0.04)] ${late ? "border-[#5A7190] bg-[#3F1515]" : "border-[#5A7190] bg-[#16233F]"}`}
+                    >
+                      <DateBadge sortKey={sortKey} />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-base font-semibold break-words text-[#F1F5F9]">{row.address || "Address not set"}</p>
+                        {who ? <p className="mt-0.5 text-base break-words text-[#CBD5E1]">{who}</p> : null}
+                      </div>
+                      <StatusPill label={label} />
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </ShowMore>
+        ) : (
+          <p className="text-base text-[#CBD5E1]">No completion dates yet.</p>
+        )}
+      </div>
+      {undated.length ? (
+        <div>
+          <h3 className="mb-2 text-base font-semibold text-[#F1F5F9]">No completion date ({undated.length})</h3>
+          <ul className="space-y-2">
+            {undated.map((row, index) => (
+              <li key={`${row.address}-nodate-${index}`} className="flex items-start gap-3 rounded-xl border border-[#5A7190] bg-[#16233F] px-3 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-base font-semibold break-words text-[#F1F5F9]">{row.address || "Address not set"}</p>
+                  <p className="mt-0.5 text-base break-words text-[#CBD5E1]">{[row.client, row.agent, row.side].filter(Boolean).join(" · ") || "No other details"}</p>
+                </div>
+                <StatusPill label="No date" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
 export function OutstandingList({ rows }: { rows: OutstandingNotary[] }) {
   if (!rows.length) {
-    return <p className="text-sm text-[#716c65]">None outstanding.</p>;
+    return <p className="text-base text-[#F1F5F9]">No deals are missing notary info.</p>;
   }
   return (
-    <ul className="max-h-40 space-y-2 overflow-y-auto pr-1">
+    <ul className="space-y-2">
       {rows.map((row, index) => (
-        <li key={`${row.address}-${index}`} className="text-sm leading-snug text-[#1c1c1c]">
+        <li key={`${row.address}-${index}`} className="text-base leading-snug break-words text-[#F1F5F9]">
           <span className="font-medium">{row.address || "Address not set"}</span>
-          <span className="text-[#716c65]">
+          <span className="text-[#CBD5E1]">
             {row.side ? ` · ${row.side}` : ""}
             {row.closingDate ? ` · ${row.closingDate}` : ""}
           </span>

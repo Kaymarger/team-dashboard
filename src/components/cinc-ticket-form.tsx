@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { SubmitButton, SuccessState } from "@/components/form-feedback";
+import { notify, recordSubmission, SubmitButton, SuccessState } from "@/components/form-feedback";
 import { AgentField, controlClass, Field } from "@/components/fields";
 import { MAX_ENCODED_CHARS, MAX_SCREENSHOTS } from "@/lib/ticket-images";
 
@@ -80,16 +80,18 @@ export function CincTicketForm() {
       });
       const body = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
-        setNotice({ status: "error", message: body.error || "The request could not be sent." });
+        const message = body.error || "The request could not be sent.";
+        setNotice({ status: "error", message });
+        notify(message, "error");
         return;
       }
       form.reset();
+      recordSubmission("Send CINC Support Ticket", issue.slice(0, 80));
       setNotice({ status: "success", message: "Request sent." });
     } catch (error) {
-      setNotice({
-        status: "error",
-        message: error instanceof Error ? error.message : "The request could not be sent.",
-      });
+      const message = error instanceof Error ? error.message : "The request could not be sent.";
+      setNotice({ status: "error", message });
+      notify(message, "error");
     } finally {
       setPending(false);
     }
@@ -118,13 +120,13 @@ export function CincTicketForm() {
           type="file"
           accept="image/*"
           multiple
-          className={`${controlClass} py-2 file:mr-3 file:rounded-lg file:border-0 file:bg-[#f1efea] file:px-2 file:py-1 file:text-xs file:font-medium file:text-[#1f2326]`}
+          className={`${controlClass} py-2 file:mr-3 file:rounded-lg file:border-0 file:bg-[#16233F] file:px-2 file:py-1 file:text-xs file:font-medium file:text-[#F1F5F9]`}
         />
-        <span className="text-sm text-[#716c65]">Optional. Up to 3 images.</span>
+        <span className="text-sm text-[#CBD5E1]">Optional. Up to 3 images.</span>
       </Field>
       <SubmitButton pending={pending} />
       {notice?.status === "error" ? (
-        <p className="rounded-xl bg-[#f6f1ea] px-3 py-2 text-sm text-[#6b3a2e]" role="alert">
+        <p className="rounded-xl bg-[#3F1515] px-3 py-2 text-sm text-[#FECACA]" role="alert">
           {notice.message}
         </p>
       ) : null}

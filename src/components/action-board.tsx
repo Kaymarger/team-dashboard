@@ -21,6 +21,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { CopyLink } from "@/components/copy-link";
 import { CloseFormContext } from "@/components/form-feedback";
 import { RequestFormPanel } from "@/components/request-forms";
 import { openHouseLink } from "@/config/links";
@@ -61,7 +62,7 @@ const tiles: Tile[] = [
 ];
 
 const tileClass =
-  "group flex min-h-12 min-w-0 items-center gap-2.5 rounded-xl border border-[#e6e1d8] bg-white px-3 py-2 text-left shadow-[0_1px_2px_rgba(28,28,28,0.04)] transition duration-200 hover:-translate-y-px hover:border-[#d9d0c4] hover:shadow-[0_10px_24px_rgba(28,28,28,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8875a]";
+  "group flex min-h-11 min-w-0 flex-col items-start gap-2 rounded-xl border border-[#5A7190] bg-[#111C33] px-3 py-3 text-left shadow-[0_8px_24px_rgba(0,0,0,0.25)] transition duration-200 hover:border-[#93C5FD] hover:bg-[#16233F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A1222] sm:flex-row sm:items-center";
 
 function fileHref(listing: LinkedListing, id: string): string {
   if (id === "mls") return listing.mlsUrl;
@@ -79,7 +80,7 @@ function ListingFileDialog({
   linkLabel: string;
 }) {
   if (!listings.length) {
-    return <p className="text-sm text-[#716c65]">No active listings right now.</p>;
+    return <p className="text-sm text-[#CBD5E1]">No active listings right now.</p>;
   }
   return (
     <ul className="space-y-2">
@@ -88,20 +89,13 @@ function ListingFileDialog({
         return (
           <li
             key={`${listing.mls}:${listing.address}`}
-            className="flex min-w-0 flex-col gap-2 rounded-2xl border border-[#e5e2dc] bg-[#f7f6f3] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+            className="flex min-w-0 flex-col gap-2 rounded-2xl border border-[#5A7190] bg-[#16233F] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
           >
-            <span className="min-w-0 text-sm font-medium break-words text-[#1c1c1c]">{listing.address}</span>
+            <span className="min-w-0 text-base font-semibold break-words text-[#F1F5F9]">{listing.address}</span>
             {href ? (
-              <a
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-11 shrink-0 items-center justify-center rounded-full border border-[#1f2326] px-3 text-sm font-medium text-[#1f2326] hover:bg-[#1f2326] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8875a]"
-              >
-                {linkLabel}
-              </a>
+              <CopyLink href={href} label={linkLabel} />
             ) : (
-              <span className="text-sm text-[#716c65]">Not available yet</span>
+              <span className="text-sm text-[#CBD5E1]">Not available yet</span>
             )}
           </li>
         );
@@ -115,12 +109,14 @@ export function ActionBoard({
   listingsFailed,
   pendingSubjects,
   outstandingNotary,
+  notaryOptions,
   query,
 }: {
   listings: LinkedListing[];
   listingsFailed: boolean;
   pendingSubjects: PendingSubject[];
   outstandingNotary: OutstandingNotary[];
+  notaryOptions: string[];
   query: string;
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
@@ -148,19 +144,19 @@ export function ActionBoard({
 
   return (
     <>
-      <section id="actions" aria-label="Actions" className="min-w-0">
+      <section aria-label="Actions" className="min-w-0">
         {visibleTiles.length === 0 ? (
-          <p className="text-sm text-[#716c65]">No actions match that search.</p>
+          <p className="text-sm text-[#CBD5E1]">No actions match that search.</p>
         ) : (
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          <div className="grid grid-cols-1 gap-2.5 min-[520px]:grid-cols-2 lg:grid-cols-4">
             {visibleTiles.map((tile) => {
               const Icon = tile.icon;
               const inner = (
                 <>
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#f6f3ee] text-[#1c1c1c] transition duration-200 group-hover:bg-[#f3ece3] group-hover:text-[#876c47]">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#1D4ED8] text-white transition duration-200 group-hover:bg-[#1E40AF]">
                     <Icon className="size-4" strokeWidth={1.7} aria-hidden />
                   </span>
-                  <span className="min-w-0 text-[0.8125rem] leading-snug font-medium break-words text-[#1c1c1c]">{tile.label}</span>
+                  <span className="min-w-0 text-base leading-snug font-semibold break-words text-[#F1F5F9]">{tile.label}</span>
                 </>
               );
               if (tile.href) {
@@ -194,34 +190,35 @@ export function ActionBoard({
       </section>
 
       {openTile ? (
-        <div className="fixed inset-0 z-50 flex bg-[#1c1c1c]/40 backdrop-blur-[2px] sm:items-center sm:justify-end sm:p-3" onClick={() => setOpenId(null)}>
+        <div className="fixed inset-0 z-50 flex bg-[#070E1C]/80 sm:items-center sm:justify-end sm:p-3" onClick={() => setOpenId(null)}>
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="flex h-dvh w-full max-w-full flex-col bg-white pt-[env(safe-area-inset-top)] shadow-[0_24px_80px_rgba(28,28,28,0.16)] sm:h-[calc(100dvh-1.5rem)] sm:max-w-xl sm:rounded-2xl sm:border sm:border-[#e6e1d8] sm:pt-0"
+            className="flex h-dvh w-full max-w-full flex-col bg-[#111C33] pt-[env(safe-area-inset-top)] shadow-[0_24px_80px_rgba(28,28,28,0.16)] sm:h-[calc(100dvh-1.5rem)] sm:max-w-xl sm:rounded-2xl sm:border sm:border-[#5A7190] sm:pt-0"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#e6e1d8] px-4 py-4 sm:px-6 sm:py-5">
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#5A7190] px-4 py-4 sm:px-6 sm:py-5">
               <div className="flex min-w-0 items-start gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#f6f3ee] text-[#1c1c1c]">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#16233F] text-[#F1F5F9]">
                   {OpenIcon ? <OpenIcon className="size-5" strokeWidth={1.7} aria-hidden /> : null}
                 </span>
                 <div className="min-w-0">
-                  <h2 id={titleId} className="text-lg font-semibold tracking-tight text-[#1c1c1c] sm:text-xl">
+                  <h2 id={titleId} className="text-lg font-semibold tracking-tight text-[#F1F5F9] sm:text-xl">
                     {openTile.label}
                   </h2>
-                  <p className="mt-0.5 text-sm text-[#716c65]">{openTile.description}</p>
+                  <p className="mt-0.5 text-base text-[#CBD5E1]">{openTile.description}</p>
                 </div>
               </div>
               <button
                 type="button"
                 autoFocus
-                className="flex size-11 shrink-0 items-center justify-center rounded-full text-[#3f3f3f] transition hover:bg-[#f6f3ee] hover:text-[#1c1c1c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8875a]"
+                className="inline-flex h-11 shrink-0 items-center gap-1 rounded-full border border-[#5A7190] px-3 text-base font-semibold text-[#F1F5F9] transition hover:bg-[#1E3A5F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD]"
                 onClick={() => setOpenId(null)}
                 aria-label="Close"
               >
-                <X className="size-5" />
+                <X className="size-4" aria-hidden />
+                Close
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-5">
@@ -236,6 +233,7 @@ export function ActionBoard({
                     listingsFailed={listingsFailed}
                     pendingSubjects={pendingSubjects}
                     outstandingNotary={outstandingNotary}
+                    notaryOptions={notaryOptions}
                   />
                 )}
               </CloseFormContext.Provider>

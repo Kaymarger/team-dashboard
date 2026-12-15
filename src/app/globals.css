@@ -33,24 +33,25 @@
 }
 
 :root {
-  --background: #f4f2ee;
-  --foreground: #1c1c1c;
-  --card: #ffffff;
-  --card-foreground: #1c1c1c;
-  --primary: #1f2326;
-  --primary-foreground: #ffffff;
-  --secondary: #f1efea;
-  --secondary-foreground: #1f2326;
-  --muted: #f1efea;
-  --muted-foreground: #716c65;
-  --accent: #f1efea;
-  --accent-foreground: #1c1c1c;
-  --destructive: #8f3d32;
-  --border: #e5e2dc;
-  --input: #d9d5cd;
-  --ring: #a8875a;
+  --background: #0a1222;
+  --foreground: #f1f5f9;
+  --card: #111c33;
+  --card-foreground: #f1f5f9;
+  --primary: #1d4ed8;
+  --primary-foreground: #f8fafc;
+  --secondary: #16233f;
+  --secondary-foreground: #f1f5f9;
+  --muted: #16233f;
+  --muted-foreground: #cbd5e1;
+  --accent: #1e3a5f;
+  --accent-foreground: #f1f5f9;
+  --destructive: #fecaca;
+  --border: #5a7190;
+  --input: #5a7190;
+  --ring: #93c5fd;
   --radius: 0.875rem;
-  --brand-gray: #716c65;
+  --brand-gray: #cbd5e1;
+  color-scheme: dark;
 }
 
 @layer base {
@@ -62,6 +63,7 @@
   }
   html {
     @apply font-sans;
+    color-scheme: dark;
   }
   html,
   body {
@@ -70,12 +72,21 @@
   }
   label:has(:required) > span:first-child::after {
     content: " *";
-    color: #876c47;
+    color: #93c5fd;
+  }
+  :focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 2px;
+  }
+  input,
+  select,
+  textarea {
+    color-scheme: dark;
   }
   input:user-invalid,
   select:user-invalid,
   textarea:user-invalid {
-    border-color: #8f3d32;
+    border-color: #fca5a5;
   }
 }
 

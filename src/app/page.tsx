@@ -3,7 +3,7 @@ import { DashboardShell } from "@/components/dashboard-shell";
 import { fileFor, loadDashboard } from "@/lib/dashboard";
 import { visibleListings } from "@/lib/parse-listings";
 import { previewDashboard } from "@/lib/preview-dashboard";
-import { vancouverToday } from "@/lib/sheet-tables";
+import { vancouverTimestamp, vancouverToday } from "@/lib/sheet-tables";
 
 export const dynamic = "force-dynamic";
 
@@ -36,13 +36,14 @@ export default async function HomePage() {
   return (
     <>
       {data.sheetError ? (
-        <p className="mx-auto mt-4 w-[min(100%-2rem,72rem)] rounded-2xl border border-[#e5e2dc] bg-[#f6f1ea] px-4 py-3 text-sm text-[#6b3a2e]" role="alert">
+        <p className="mx-auto mt-4 w-[min(100%-2rem,72rem)] rounded-2xl border border-[#5A7190] bg-[#3F1515] px-4 py-3 text-sm text-[#FECACA]" role="alert">
           {data.sheetError}
         </p>
       ) : null}
       <DashboardShell
         dateLabel={todayLabel()}
         today={vancouverToday()}
+        loadedAt={vancouverTimestamp()}
         ytd={data.transactionsYtd}
         teamVolume={data.teamVolume}
         away={data.away}
@@ -52,6 +53,7 @@ export default async function HomePage() {
         listingsFailed={listingsFailed}
         pendingSubjects={data.pendingSubjects}
         outstandingNotary={data.outstandingNotary}
+        notaryOptions={data.notaryOptions}
       />
     </>
   );

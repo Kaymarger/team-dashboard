@@ -6,6 +6,8 @@ export type ImportantDate = {
   notes: string;
   sortKey: string | null;
   when: "upcoming" | "past" | "undated";
+  /** 1-based sheet row. 0 means the row is not on the sheet yet. */
+  sheetRow: number;
 };
 
 export type ListingFile = {
@@ -21,31 +23,52 @@ export type OutstandingNotary = {
   closingDate: string;
 };
 
+/** A deal on the read-only Notary Options tab. */
+export type NotaryOption = {
+  address: string;
+  side: string;
+  agent: string;
+  client: string;
+  completionDate: string;
+};
+
 export type PendingSubject = {
   address: string;
   agent: string;
   subjectRemovalDate: string;
+  notes?: string;
+  status?: string;
+  detail?: string;
 };
 
 function objectsFrom(
   rows: string[][],
   expected: readonly string[],
 ): Record<string, string>[] {
+  return indexedObjects(rows, expected).map((item) => item.record);
+}
+
+function indexedObjects(
+  rows: string[][],
+  expected: readonly string[],
+): { sheetRow: number; record: Record<string, string> }[] {
   if (!rows.length) return [];
   const headers = rows[0].map((cell) => normalizeHeader(cell));
   const headerRow = expected.some((key) => headers.includes(key));
-  const source = headerRow ? rows.slice(1) : rows;
+  const start = headerRow ? 1 : 0;
   const keys = headerRow ? headers : [...expected];
-  return source
-    .filter((row) => row.some((cell) => cell.trim()))
-    .map((row) => {
-      const record: Record<string, string> = {};
-      keys.forEach((key, index) => {
-        if (!key) return;
-        record[key] = row[index]?.trim() ?? "";
-      });
-      return record;
+  const items: { sheetRow: number; record: Record<string, string> }[] = [];
+  for (let index = start; index < rows.length; index += 1) {
+    const row = rows[index] ?? [];
+    if (!row.some((cell) => cell.trim())) continue;
+    const record: Record<string, string> = {};
+    keys.forEach((key, column) => {
+      if (!key) return;
+      record[key] = row[column]?.trim() ?? "";
     });
+    items.push({ sheetRow: index + 1, record });
+  }
+  return items;
 }
 
 export function daysBetween(fromYmd: string, toYmd: string): number | null {
@@ -65,8 +88,8 @@ export function countdownLabel(target: string | null, today: string): string | n
   if (days === 0) return "Today";
   if (days === 1) return "Tomorrow";
   if (days > 1) return `In ${days} days`;
-  if (days === -1) return "Yesterday";
-  return `${Math.abs(days)} days ago`;
+  if (days === -1) return "1 day overdue";
+  return `${Math.abs(days)} days overdue`;
 }
 
 export function vancouverToday(now = new Date()): string {
@@ -155,9 +178,9 @@ export function parseSheetDate(value: string): string | null {
 }
 
 export function importantDatesFrom(rows: string[][], today = vancouverToday()): ImportantDate[] {
-  const records = objectsFrom(rows, ["date", "title", "notes"]);
+  const records = indexedObjects(rows, ["date", "title", "notes"]);
   const items = records
-    .map((row) => {
+    .map(({ record: row, sheetRow }) => {
       const date = row.date ?? "";
       const title = row.title ?? "";
       const notes = row.notes ?? "";
@@ -168,7 +191,7 @@ export function importantDatesFrom(rows: string[][], today = vancouverToday()): 
         : sortKey >= today
           ? "upcoming"
           : "past";
-      return { date, title, notes, sortKey, when };
+      return { date, title, notes, sortKey, when, sheetRow };
     })
     .filter((item): item is ImportantDate => Boolean(item));
 
@@ -213,11 +236,27 @@ export function formatCurrency(raw: string | null): string | null {
   return `$${formatted}`;
 }
 
+/** Compact display for large totals, such as $92.9M. The full amount stays available separately. */
+export function formatCompactCurrency(raw: string | null): string | null {
+  const full = formatCurrency(raw);
+  if (!full) return null;
+  const cleaned = full.replace(/[$,\s]/g, "");
+  if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return full;
+  const value = Number(cleaned);
+  if (!Number.isFinite(value) || Math.abs(value) < 1_000_000) return full;
+  const millions = value / 1_000_000;
+  const digits = Math.abs(millions) >= 100 ? 0 : 1;
+  return `$${millions.toFixed(digits)}M`;
+}
+
 export type AwayAgent = {
   agent: string;
   start: string;
   end: string;
   range: string;
+  notes: string;
+  status: string;
+  sheetRow: number;
 };
 
 const RANGE_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -259,8 +298,8 @@ export function awayAgentsFrom(
   windowDays = 14,
 ): AwayAgent[] {
   const windowEnd = addCalendarDays(today, windowDays);
-  const people = objectsFrom(rows, ["timestamp", "agent", "start_date", "end_date", "notes", "status"])
-    .map((row) => {
+  const people = indexedObjects(rows, ["timestamp", "agent", "start_date", "end_date", "notes", "status"])
+    .map(({ record: row, sheetRow }) => {
       const agent = (row.agent ?? "").trim();
       if (!agent) return null;
       let start = parseSheetDate(row.start_date ?? "");
@@ -270,11 +309,24 @@ export function awayAgentsFrom(
       if (!start || !end) return null;
       if (end < start) [start, end] = [end, start];
       if (end < today || start > windowEnd) return null;
-      return { agent, start, end, range: formatDateRange(start, end) };
+      return {
+        agent,
+        start,
+        end,
+        range: formatDateRange(start, end),
+        notes: row.notes ?? "",
+        status: row.status ?? "",
+        sheetRow,
+      };
     })
     .filter((item): item is AwayAgent => Boolean(item));
 
   return people.sort((a, b) => a.start.localeCompare(b.start) || a.agent.localeCompare(b.agent));
+}
+
+/** Every vacation that has not already ended, so the page can edit later trips too. */
+export function openVacationsFrom(rows: string[][], today = vancouverToday()): AwayAgent[] {
+  return awayAgentsFrom(rows, today, 3650);
 }
 
 export function listingFilesFrom(rows: string[][]): ListingFile[] {
@@ -288,6 +340,54 @@ export function listingFilesFrom(rows: string[][]): ListingFile[] {
     }));
 }
 
+const ADDRESS_KEYS = ["address", "property", "property_address", "deal"];
+const COMPLETION_KEYS = ["completion_date", "completion", "completiondate", "closing_date", "closing"];
+const SIDE_KEYS = ["side"];
+const AGENT_KEYS = ["agent"];
+const CLIENT_KEYS = ["client", "client_name", "clients"];
+
+function columnIndex(headers: string[], keys: readonly string[]): number {
+  const normalized = headers.map((cell) => normalizeHeader(cell));
+  for (const key of keys) {
+    const index = normalized.indexOf(key);
+    if (index >= 0) return index;
+  }
+  return -1;
+}
+
+function cell(row: string[], index: number): string {
+  if (index < 0) return "";
+  return row[index]?.trim() ?? "";
+}
+
+/**
+ * Notary Options is read-only. Address plus a completion date are taken from
+ * the header row. "Completion Date" and "completion" both match.
+ */
+export function notaryOptionsFrom(rows: string[][]): NotaryOption[] {
+  if (!rows.length) return [];
+  const headers = rows[0] ?? [];
+  const addressIdx = columnIndex(headers, ADDRESS_KEYS);
+  const dateIdx = columnIndex(headers, COMPLETION_KEYS);
+  const headerRow = addressIdx >= 0 || dateIdx >= 0;
+  const data = headerRow ? rows.slice(1) : rows;
+  const addressAt = headerRow ? addressIdx : 0;
+  const dateAt = headerRow ? dateIdx : 1;
+  const sideAt = headerRow ? columnIndex(headers, SIDE_KEYS) : -1;
+  const agentAt = headerRow ? columnIndex(headers, AGENT_KEYS) : -1;
+  const clientAt = headerRow ? columnIndex(headers, CLIENT_KEYS) : -1;
+
+  return data
+    .map((row) => ({
+      address: cell(row, addressAt),
+      side: cell(row, sideAt),
+      agent: cell(row, agentAt),
+      client: cell(row, clientAt),
+      completionDate: cell(row, dateAt),
+    }))
+    .filter((row) => row.address || row.completionDate);
+}
+
 export function outstandingNotaryFrom(rows: string[][]): OutstandingNotary[] {
   return objectsFrom(rows, ["address", "side", "closing_date"])
     .filter((row) => row.address || row.side || row.closing_date)
@@ -299,13 +399,33 @@ export function outstandingNotaryFrom(rows: string[][]): OutstandingNotary[] {
 }
 
 export function pendingSubjectsFrom(rows: string[][]): PendingSubject[] {
-  return objectsFrom(rows, ["address", "agent", "subject_removal_date"])
+  return objectsFrom(rows, ["address", "agent", "subject_removal_date", "notes", "status"])
     .filter((row) => row.address)
     .map((row) => ({
       address: row.address,
       agent: row.agent ?? "",
       subjectRemovalDate: row.subject_removal_date ?? "",
+      notes: row.notes ?? row.note ?? "",
+      status: row.status ?? "",
+      detail: Object.values(row).join(" "),
     }));
+}
+
+export function pendingMentionsExtend(row: Pick<PendingSubject, "address" | "agent" | "subjectRemovalDate" | "notes" | "status" | "detail">): boolean {
+  return [row.detail, row.notes, row.status, row.address, row.agent, row.subjectRemovalDate]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase()
+    .includes("extend");
+}
+
+/** Past subject-removal rows stay hidden unless the row is marked extended. */
+export function shownPendingSubjects(rows: PendingSubject[], today: string): PendingSubject[] {
+  return rows.filter((row) => {
+    const key = parseSheetDate(row.subjectRemovalDate);
+    if (!key || key >= today) return true;
+    return pendingMentionsExtend(row);
+  });
 }
 
 export function vancouverTimestamp(now = new Date()): string {

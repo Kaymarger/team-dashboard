@@ -42,8 +42,9 @@ The backend bot fills every read-only tab. This app only reads them.
 | `Important Dates` | `date`, `title`, `notes` | Compact list, upcoming dates first (including today, America/Vancouver), then undated, then past. |
 | `Stats` | a row whose cell is `transactions_ytd` or `team_volume_ytd`, and the next cell on that row is the number. A `key` / `value` header row is fine. | Transactions YTD, and Team Volume YTD formatted as currency. |
 | `Listing Files` | `address`, `mls_url`, `strata_url`, `media_url` | Active listings. Current Listings, Feature Sheets, and the MLS Sheet, Strata Documents, and Listing Media dialogs use these addresses. A blank URL is hidden on the address row and shown as “Not available yet” in those dialogs. If this tab has no addresses, the page falls back to the featured-properties scrape. |
-| `Outstanding Notary` | `address`, `side`, `closing_date` | Shown inside Notary Info. Those addresses fill the Property dropdown, along with Other. |
-| `Pending Subjects` | `address`, `agent`, `subject_removal_date` | Property dropdown on Remove Subjects, along with Other. A listed row copies the agent and removal date. Other asks for the address, agent, and date. |
+| `Outstanding Notary` | `address`, `side`, `closing_date` | Deals still missing notary info. Shown as its own list, and inside Notary Info. |
+| `Notary Options` | `address`, plus a completion date (`completion_date`, `completion`, or `closing_date`). `side`, `agent`, and `client` are shown when those columns exist. | Read-only. The Completions list shows every row, with undated rows in a “No completion date” group. These addresses fill the Submit Notary Info property dropdown, along with Other. |
+| `Pending Subjects` | `address`, `agent`, `subject_removal_date`. `notes` and `status` are read when those columns exist. | Shown on the dashboard. A row whose subject-removal date is already past is hidden unless the row text, notes, or status contains “extend”. The summary then counts those as extended instead of overdue. Property dropdown on Remove Subjects, along with Other. A listed row copies the agent and removal date. Other asks for the address, agent, and date. |
 
 Empty read-only tabs show a short empty state, not an error. A missing password, sheet id, or service-account key shows one message at the top.
 
@@ -68,6 +69,8 @@ Each submitted row is the whole handoff.
 | `Ticket Screenshots` | `ticket_id`, `image_index` (1 for the first image), `filename`, `mime_type` (`image/jpeg`), `chunk_count`, then `chunk_1`, `chunk_2`, … one column per piece. One row per image. Each chunk is at most 45,000 characters of base64. To rebuild a photo, concatenate `chunk_1` through `chunk_{chunk_count}`, base64-decode that string, and save it as a `.jpg`. Ignore any later chunk columns on that row. |
 
 Open House Availability is only a link to the Google Form. It does not write a tab. The Print Feature Sheets button still writes `Request Feature Sheets`.
+
+Signed-in agents can add, edit, and delete `Important Dates` and `Vacation Days` on the page. A new vacation is still appended with `status` `new`. Editing a vacation changes the agent, dates, and notes only, and leaves `status` as it is. Deleting asks for confirmation first.
 
 `Vacation Days` is also read back for the Out of Town card. A row is listed when its `start_date` and `end_date` overlap today or the next 14 days (America/Vancouver). Dates can be `YYYY-MM-DD`, a written month, `M/D/YYYY`, `D/M/YYYY` when the first number is over 12, or a Google Sheets serial number. The card shows the agent and that date range, soonest start first. If nobody overlaps that window, the card says no one is away.
 
