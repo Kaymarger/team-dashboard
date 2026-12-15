@@ -36,6 +36,9 @@ export type PendingSubject = {
   address: string;
   agent: string;
   subjectRemovalDate: string;
+  notes?: string;
+  status?: string;
+  detail?: string;
 };
 
 function objectsFrom(
@@ -396,13 +399,33 @@ export function outstandingNotaryFrom(rows: string[][]): OutstandingNotary[] {
 }
 
 export function pendingSubjectsFrom(rows: string[][]): PendingSubject[] {
-  return objectsFrom(rows, ["address", "agent", "subject_removal_date"])
+  return objectsFrom(rows, ["address", "agent", "subject_removal_date", "notes", "status"])
     .filter((row) => row.address)
     .map((row) => ({
       address: row.address,
       agent: row.agent ?? "",
       subjectRemovalDate: row.subject_removal_date ?? "",
+      notes: row.notes ?? row.note ?? "",
+      status: row.status ?? "",
+      detail: Object.values(row).join(" "),
     }));
+}
+
+export function pendingMentionsExtend(row: Pick<PendingSubject, "address" | "agent" | "subjectRemovalDate" | "notes" | "status" | "detail">): boolean {
+  return [row.detail, row.notes, row.status, row.address, row.agent, row.subjectRemovalDate]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase()
+    .includes("extend");
+}
+
+/** Past subject-removal rows stay hidden unless the row is marked extended. */
+export function shownPendingSubjects(rows: PendingSubject[], today: string): PendingSubject[] {
+  return rows.filter((row) => {
+    const key = parseSheetDate(row.subjectRemovalDate);
+    if (!key || key >= today) return true;
+    return pendingMentionsExtend(row);
+  });
 }
 
 export function vancouverTimestamp(now = new Date()): string {

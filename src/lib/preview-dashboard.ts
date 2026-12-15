@@ -97,7 +97,7 @@ export function previewDashboard(): DashboardData | null {
     ],
     pendingSubjects: [
       { address: "Queens, Vancouver", agent: "Casey Archibald", subjectRemovalDate: "2026-11-13" },
-      { address: "McMullen, Vancouver", agent: "Cassie Kang", subjectRemovalDate: "2026-12-05" },
+      { address: "McMullen, Vancouver", agent: "Cassie Kang", subjectRemovalDate: "2026-12-05", notes: "SR extended" },
       { address: "103 108 W Esplanade, North Vancouver", agent: "Kevin Barrett", subjectRemovalDate: "2026-12-18" },
       { address: "9024 Riverside Dr, Whistler", agent: "Doris Stratoberdha", subjectRemovalDate: "2027-01-06" },
     ],

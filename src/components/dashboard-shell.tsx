@@ -28,6 +28,7 @@ import { brand } from "@/config/brand";
 import { quickLinks } from "@/config/links";
 import {
   parseSheetDate,
+  shownPendingSubjects,
   type AwayAgent,
   type ImportantDate,
   type NotaryOption,
@@ -72,8 +73,8 @@ function SectionCard({
   children: ReactNode;
 }) {
   return (
-    <section id={id} className={`${cardClass} min-w-0 scroll-mt-28 p-4 sm:p-6`}>
-      <div className="mb-5 flex items-center justify-between gap-3 rounded-xl bg-[#16233F] px-3 py-2">
+    <section id={id} className={`${cardClass} mb-4 min-w-0 break-inside-avoid scroll-mt-28 p-4`}>
+      <div className="mb-3 flex items-center justify-between gap-3 rounded-xl bg-[#16233F] px-3 py-2">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#1E3A5F] text-[#93C5FD]">
             <Icon className="size-5" aria-hidden />
@@ -105,20 +106,20 @@ function HeroStat({
   href?: string;
 }) {
   const body = (
-    <section className={`${cardClass} relative min-w-0 overflow-hidden ${href ? "transition hover:-translate-y-px hover:shadow-[0_12px_32px_rgba(0,0,0,0.35)]" : ""}`}>
-      <div className="flex items-center justify-between gap-3 border-b border-[#5A7190] bg-[#16233F] px-4 py-3">
+    <section className={`${cardClass} relative flex h-full min-w-0 flex-col overflow-hidden ${href ? "transition hover:-translate-y-px hover:shadow-[0_12px_32px_rgba(0,0,0,0.35)]" : ""}`}>
+      <div className="flex min-h-[4.75rem] items-center justify-between gap-3 border-b border-[#5A7190] bg-[#16233F] px-4 py-3">
         <p className="text-base leading-tight font-semibold text-[#F1F5F9] uppercase">{label}</p>
         <Icon className={`size-5 shrink-0 ${alert ? "text-[#FECACA]" : "text-[#93C5FD]"}`} aria-hidden />
       </div>
       <div className="px-4 py-4">
         <p className="text-3xl font-semibold tracking-tight text-[#F1F5F9] tabular-nums sm:text-4xl">{value}</p>
-        {hint ? <p className={`mt-1 text-base ${alert ? "font-semibold text-[#FECACA]" : "text-[#CBD5E1]"}`}>{hint}</p> : null}
+        <p className={`mt-1 min-h-6 text-base ${alert ? "font-semibold text-[#FECACA]" : "text-[#CBD5E1]"}`}>{hint}</p>
       </div>
     </section>
   );
   if (!href) return body;
   return (
-    <a href={href} className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A1222]">
+    <a href={href} className="block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A1222]">
       {body}
     </a>
   );
@@ -159,7 +160,8 @@ export function DashboardShell({
     ? listings.filter((listing) => `${listing.address} ${listing.mls}`.toLowerCase().includes(q))
     : listings;
   const upcomingCount = dates.filter((item) => item.when !== "past").length;
-  const overdueCount = pendingSubjects.filter((row) => {
+  const pending = shownPendingSubjects(pendingSubjects, today);
+  const extendedCount = pending.filter((row) => {
     const key = parseSheetDate(row.subjectRemovalDate);
     return Boolean(key && key < today);
   }).length;
@@ -236,7 +238,7 @@ export function DashboardShell({
       </header>
       <ToastHost />
 
-      <div className="mx-auto flex w-full min-w-0 max-w-[1200px] flex-col gap-8 pt-6 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] sm:px-6 sm:pt-8 sm:pb-10">
+      <div className="mx-auto flex w-full min-w-0 max-w-[1200px] flex-col gap-5 pt-6 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] sm:px-6 sm:pt-6 sm:pb-8">
         <div id="overview" className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-3xl font-semibold tracking-tight text-[#F1F5F9]">Team Overview</h1>
@@ -258,10 +260,9 @@ export function DashboardShell({
           />
           <HeroStat
             label="Pending subjects"
-            value={String(pendingSubjects.length)}
-            hint={overdueCount ? `${overdueCount} overdue` : "None overdue"}
+            value={String(pending.length)}
+            hint={extendedCount ? `${extendedCount} extended` : "None overdue"}
             icon={ClipboardList}
-            alert={overdueCount > 0}
             href="#pending-subjects"
           />
           <HeroStat
@@ -273,15 +274,15 @@ export function DashboardShell({
           />
         </div>
 
-        <div id="schedule" className="grid scroll-mt-28 items-start gap-5 lg:grid-cols-2">
+        <div id="schedule" className="scroll-mt-28 columns-1 gap-4 md:columns-2">
           <SectionCard id="important-dates" icon={CalendarDays} title="Important Dates" count={upcomingCount}>
             <EditableDates dates={dates} today={today} query={query} />
           </SectionCard>
           <SectionCard id="out-of-town" icon={Plane} title="Out of Town" count={away.length}>
             <EditableVacations people={away} today={today} query={query} />
           </SectionCard>
-          <SectionCard id="pending-subjects" icon={ClipboardList} title="Pending Subjects" count={pendingSubjects.length}>
-            <PendingList rows={pendingSubjects} today={today} query={query} />
+          <SectionCard id="pending-subjects" icon={ClipboardList} title="Pending Subjects" count={pending.length}>
+            <PendingList rows={pending} today={today} query={query} />
           </SectionCard>
           <SectionCard id="completions" icon={Scale} title="Completions" count={notaryOptions.length}>
             <CompletionList rows={notaryOptions} today={today} query={query} />
@@ -294,19 +295,19 @@ export function DashboardShell({
         <RecentSubmissions />
 
         <section id="actions" className="min-w-0 scroll-mt-28">
-          <h2 className="mb-4 text-lg font-semibold tracking-tight text-[#F1F5F9]">Actions</h2>
+          <h2 className="mb-3 text-lg font-semibold tracking-tight text-[#F1F5F9]">Actions</h2>
           <ActionBoard
             query={query}
             listings={shownListings}
             listingsFailed={listingsFailed}
-            pendingSubjects={pendingSubjects}
+            pendingSubjects={pending}
             outstandingNotary={outstandingNotary}
             notaryOptions={notaryOptions.map((row) => row.address).filter(Boolean)}
           />
         </section>
 
-        <section id="current-listings" className={`${cardClass} min-w-0 scroll-mt-24 p-4 sm:p-6`}>
-          <div className="mb-5 flex items-center justify-between gap-3 rounded-xl bg-[#16233F] px-3 py-2">
+        <section id="current-listings" className={`${cardClass} min-w-0 scroll-mt-24 p-4`}>
+          <div className="mb-3 flex items-center justify-between gap-3 rounded-xl bg-[#16233F] px-3 py-2">
             <div className="flex min-w-0 items-center gap-2.5">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#1E3A5F] text-[#93C5FD]">
                 <Home className="size-5" aria-hidden />
@@ -318,7 +319,7 @@ export function DashboardShell({
           <ListingsCard listings={shownListings} error={listingsFailed ? listingsError : null} />
         </section>
 
-        <section className={`${cardClass} min-w-0 p-4 sm:p-6`}>
+        <section className={`${cardClass} min-w-0 p-4`}>
           <h2 className="rounded-xl bg-[#16233F] px-3 py-3 text-lg font-semibold tracking-tight text-[#F1F5F9]">Quick Links</h2>
           <div className="mt-4 flex w-full min-w-0 flex-wrap gap-2">
             {quickLinks.map((link, index) => {

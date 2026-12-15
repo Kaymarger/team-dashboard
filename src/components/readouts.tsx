@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { AlertTriangle, CalendarDays, CalendarOff, CheckCircle2, Clock, Plane, Scale, ClipboardList } from "lucide-react";
 import {
   countdownLabel,
+  pendingMentionsExtend,
   daysBetween,
   formatDateRange,
   parseSheetDate,
@@ -27,18 +28,19 @@ function dateParts(sortKey: string | null): { month: string; day: string } | nul
 
 export function StatusPill({ label }: { label: string }) {
   const late = label.includes("overdue");
+  const extended = label === "Extended";
   const missing = label === "No date";
   const soon =
     label === "Today" ||
     label === "Tomorrow" ||
     label === "Away now" ||
     (label.startsWith("In ") && Number(label.split(" ")[1]) <= 7);
-  const Icon = late ? AlertTriangle : missing ? CalendarOff : soon ? Clock : CheckCircle2;
+  const Icon = late ? AlertTriangle : missing ? CalendarOff : soon || extended ? Clock : CheckCircle2;
   const tone = late
     ? "bg-[#5C1A1A] text-[#FECACA]"
     : missing
       ? "bg-[#243044] text-[#E2E8F0]"
-      : soon
+      : soon || extended
         ? "bg-[#4A3008] text-[#FDE68A]"
         : "bg-[#0F3D24] text-[#BBF7D0]";
   return (
@@ -93,8 +95,8 @@ function DateBadge({ sortKey, fallback }: { sortKey: string | null; fallback?: s
 
 function EmptyNote({ icon: Icon, children }: { icon: typeof CalendarDays; children: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-[#5A7190] bg-[#16233F] px-3 py-3">
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#1D4ED8] text-white">
+    <div className="flex items-center gap-3 rounded-xl border border-[#5A7190] bg-[#16233F] px-3 py-2">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#1D4ED8] text-white">
         <Icon className="size-5" aria-hidden />
       </span>
       <p className="text-base text-[#F1F5F9]">{children}</p>
@@ -208,7 +210,9 @@ export function PendingList({
     <ul className="space-y-2">
       {shown.slice(0, limit).map((row, index) => {
         const sortKey = parseSheetDate(row.subjectRemovalDate);
-        const label = countdownLabel(sortKey, today);
+        const countdown = countdownLabel(sortKey, today);
+        const extended = Boolean(countdown?.includes("overdue") && pendingMentionsExtend(row));
+        const label = extended ? "Extended" : countdown;
         const late = Boolean(label?.includes("overdue"));
         return (
           <li

@@ -8,6 +8,8 @@ import {
   importantDatesFrom,
   notaryOptionsFrom,
   parseSheetDate,
+  pendingSubjectsFrom,
+  shownPendingSubjects,
   statValueFrom,
   transactionsYtdFrom,
 } from "./sheet-tables";
@@ -90,6 +92,20 @@ test("important dates show upcoming first", () => {
   );
   assert.equal(dates[0].when, "upcoming");
   assert.equal(dates[3].when, "past");
+});
+
+test("past pending subjects stay hidden unless the row says extend", () => {
+  const rows = pendingSubjectsFrom([
+    ["address", "agent", "subject_removal_date", "notes", "status"],
+    ["Queens, Vancouver", "Casey Archibald", "2026-11-13", "", ""],
+    ["McMullen, Vancouver", "Cassie Kang", "2026-12-05", "SR extended", ""],
+    ["103 108 W Esplanade", "Kevin Barrett", "2026-12-18", "", ""],
+    ["Hold file", "Ann-Marie Copping", "2026-12-01", "", "Extend requested"],
+  ]);
+  assert.deepEqual(
+    shownPendingSubjects(rows, "2026-12-15").map((row) => row.address),
+    ["McMullen, Vancouver", "103 108 W Esplanade", "Hold file"],
+  );
 });
 
 test("stats row reads transactions_ytd", () => {
