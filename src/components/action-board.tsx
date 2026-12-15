@@ -62,7 +62,7 @@ const tiles: Tile[] = [
 ];
 
 const tileClass =
-  "group flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl border border-[#6b7c90] bg-white px-3 py-2 text-left shadow-[0_1px_2px_rgba(26,39,68,0.06)] transition duration-200 hover:border-[#0B1F3A] hover:bg-[#e8eef6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A] focus-visible:ring-offset-2";
+  "group flex min-h-11 min-w-0 flex-col items-start gap-2 rounded-xl border border-[#5A7190] bg-[#111C33] px-3 py-3 text-left shadow-[0_8px_24px_rgba(0,0,0,0.25)] transition duration-200 hover:border-[#93C5FD] hover:bg-[#16233F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A1222] sm:flex-row sm:items-center";
 
 function fileHref(listing: LinkedListing, id: string): string {
   if (id === "mls") return listing.mlsUrl;
@@ -80,7 +80,7 @@ function ListingFileDialog({
   linkLabel: string;
 }) {
   if (!listings.length) {
-    return <p className="text-sm text-[#3a3a3a]">No active listings right now.</p>;
+    return <p className="text-sm text-[#CBD5E1]">No active listings right now.</p>;
   }
   return (
     <ul className="space-y-2">
@@ -89,13 +89,13 @@ function ListingFileDialog({
         return (
           <li
             key={`${listing.mls}:${listing.address}`}
-            className="flex min-w-0 flex-col gap-2 rounded-2xl border border-[#6b7c90] bg-[#f8fafc] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+            className="flex min-w-0 flex-col gap-2 rounded-2xl border border-[#5A7190] bg-[#16233F] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
           >
-            <span className="min-w-0 text-base font-semibold break-words text-[#1a1a1a]">{listing.address}</span>
+            <span className="min-w-0 text-base font-semibold break-words text-[#F1F5F9]">{listing.address}</span>
             {href ? (
               <CopyLink href={href} label={linkLabel} />
             ) : (
-              <span className="text-sm text-[#3a3a3a]">Not available yet</span>
+              <span className="text-sm text-[#CBD5E1]">Not available yet</span>
             )}
           </li>
         );
@@ -146,17 +146,17 @@ export function ActionBoard({
     <>
       <section aria-label="Actions" className="min-w-0">
         {visibleTiles.length === 0 ? (
-          <p className="text-sm text-[#3a3a3a]">No actions match that search.</p>
+          <p className="text-sm text-[#CBD5E1]">No actions match that search.</p>
         ) : (
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {visibleTiles.map((tile) => {
               const Icon = tile.icon;
               const inner = (
                 <>
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#0B1F3A] text-white transition duration-200 group-hover:bg-[#13294B]">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#1D4ED8] text-white transition duration-200 group-hover:bg-[#1E40AF]">
                     <Icon className="size-4" strokeWidth={1.7} aria-hidden />
                   </span>
-                  <span className="min-w-0 text-base leading-snug font-semibold break-words text-[#1a1a1a]">{tile.label}</span>
+                  <span className="min-w-0 text-base leading-snug font-semibold break-words text-[#F1F5F9]">{tile.label}</span>
                 </>
               );
               if (tile.href) {
@@ -190,30 +190,30 @@ export function ActionBoard({
       </section>
 
       {openTile ? (
-        <div className="fixed inset-0 z-50 flex bg-[#0f172a]/40 backdrop-blur-[2px] sm:items-center sm:justify-end sm:p-3" onClick={() => setOpenId(null)}>
+        <div className="fixed inset-0 z-50 flex bg-[#070E1C]/80 sm:items-center sm:justify-end sm:p-3" onClick={() => setOpenId(null)}>
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="flex h-dvh w-full max-w-full flex-col bg-white pt-[env(safe-area-inset-top)] shadow-[0_24px_80px_rgba(28,28,28,0.16)] sm:h-[calc(100dvh-1.5rem)] sm:max-w-xl sm:rounded-2xl sm:border sm:border-[#6b7c90] sm:pt-0"
+            className="flex h-dvh w-full max-w-full flex-col bg-[#111C33] pt-[env(safe-area-inset-top)] shadow-[0_24px_80px_rgba(28,28,28,0.16)] sm:h-[calc(100dvh-1.5rem)] sm:max-w-xl sm:rounded-2xl sm:border sm:border-[#5A7190] sm:pt-0"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#6b7c90] px-4 py-4 sm:px-6 sm:py-5">
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#5A7190] px-4 py-4 sm:px-6 sm:py-5">
               <div className="flex min-w-0 items-start gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#e8eef6] text-[#0f172a]">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#16233F] text-[#F1F5F9]">
                   {OpenIcon ? <OpenIcon className="size-5" strokeWidth={1.7} aria-hidden /> : null}
                 </span>
                 <div className="min-w-0">
-                  <h2 id={titleId} className="text-lg font-semibold tracking-tight text-[#0f172a] sm:text-xl">
+                  <h2 id={titleId} className="text-lg font-semibold tracking-tight text-[#F1F5F9] sm:text-xl">
                     {openTile.label}
                   </h2>
-                  <p className="mt-0.5 text-sm text-[#3a3a3a]">{openTile.description}</p>
+                  <p className="mt-0.5 text-base text-[#CBD5E1]">{openTile.description}</p>
                 </div>
               </div>
               <button
                 type="button"
                 autoFocus
-                className="inline-flex h-11 shrink-0 items-center gap-1 rounded-full border border-[#6b7c90] px-3 text-base font-semibold text-[#0B1F3A] transition hover:bg-[#e8eef6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A]"
+                className="inline-flex h-11 shrink-0 items-center gap-1 rounded-full border border-[#5A7190] px-3 text-base font-semibold text-[#F1F5F9] transition hover:bg-[#1E3A5F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD]"
                 onClick={() => setOpenId(null)}
                 aria-label="Close"
               >

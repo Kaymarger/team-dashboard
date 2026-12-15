@@ -35,12 +35,12 @@ export function StatusPill({ label }: { label: string }) {
     (label.startsWith("In ") && Number(label.split(" ")[1]) <= 7);
   const Icon = late ? AlertTriangle : missing ? CalendarOff : soon ? Clock : CheckCircle2;
   const tone = late
-    ? "bg-[#fee2e2] text-[#7f1d1d]"
+    ? "bg-[#5C1A1A] text-[#FECACA]"
     : missing
-      ? "bg-[#e2e8f0] text-[#1e293b]"
+      ? "bg-[#243044] text-[#E2E8F0]"
       : soon
-        ? "bg-[#fef3c7] text-[#78350f]"
-        : "bg-[#dcfce7] text-[#14532d]";
+        ? "bg-[#4A3008] text-[#FDE68A]"
+        : "bg-[#0F3D24] text-[#BBF7D0]";
   return (
     <span className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-base font-semibold ${tone}`}>
       <Icon className="size-4" aria-hidden />
@@ -58,7 +58,7 @@ function ShowMore({ count, children }: { count: number; children: (limit: number
       {count > 6 ? (
         <button
           type="button"
-          className="mt-3 inline-flex min-h-11 items-center rounded-full border border-[#0B1F3A] bg-white px-4 text-base font-semibold text-[#0B1F3A] transition hover:bg-[#e8eef6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A] focus-visible:ring-offset-2"
+          className="mt-3 inline-flex min-h-11 items-center rounded-full border border-[#5A7190] bg-[#111C33] px-4 text-base font-semibold text-[#F1F5F9] transition hover:bg-[#1E3A5F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD] focus-visible:ring-offset-2"
           onClick={() => setOpen((value) => !value)}
         >
           {open ? "Show fewer" : `Show all (${count})`}
@@ -82,22 +82,22 @@ function byUrgency(today: string, key: string | null): number {
 function DateBadge({ sortKey, fallback }: { sortKey: string | null; fallback?: string }) {
   const parts = dateParts(sortKey);
   return (
-    <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-[#6b7c90] bg-[#e8eef6]">
-      <span className="text-xs font-semibold tracking-wide text-[#0B1F3A] uppercase">
+    <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-[#5A7190] bg-[#16233F]">
+      <span className="text-xs font-semibold tracking-wide text-[#F1F5F9] uppercase">
         {parts?.month ?? "Date"}
       </span>
-      <span className="text-base leading-none font-semibold text-[#1a1a1a]">{parts?.day ?? fallback ?? "—"}</span>
+      <span className="text-base leading-none font-semibold text-[#F1F5F9]">{parts?.day ?? fallback ?? "—"}</span>
     </span>
   );
 }
 
 function EmptyNote({ icon: Icon, children }: { icon: typeof CalendarDays; children: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-[#6b7c90] bg-[#f8fafc] px-3 py-3">
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#0B1F3A] text-white">
+    <div className="flex items-center gap-3 rounded-xl border border-[#5A7190] bg-[#16233F] px-3 py-3">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#1D4ED8] text-white">
         <Icon className="size-5" aria-hidden />
       </span>
-      <p className="text-base text-[#1a1a1a]">{children}</p>
+      <p className="text-base text-[#F1F5F9]">{children}</p>
     </div>
   );
 }
@@ -127,11 +127,11 @@ export function UpcomingDates({
       {upcoming.map((item, index) => {
         const label = countdownLabel(item.sortKey, today);
         return (
-          <li key={`${item.date}-${item.title}-${index}`} className="flex items-center gap-3 rounded-xl bg-[#f8fafc] px-3 py-2.5">
+          <li key={`${item.date}-${item.title}-${index}`} className="flex items-center gap-3 rounded-xl bg-[#16233F] px-3 py-2.5">
             <DateBadge sortKey={item.sortKey} />
             <div className="min-w-0 flex-1">
-              <p className="text-base font-semibold break-words text-[#1a1a1a]">{item.title || "Untitled"}</p>
-              {item.notes ? <p className="mt-0.5 line-clamp-1 text-base text-[#3a3a3a]">{item.notes}</p> : null}
+              <p className="text-base font-semibold break-words text-[#F1F5F9]">{item.title || "Untitled"}</p>
+              {item.notes ? <p className="mt-0.5 line-clamp-1 text-base text-[#CBD5E1]">{item.notes}</p> : null}
             </div>
             {label ? <StatusPill label={label} /> : null}
           </li>
@@ -164,11 +164,11 @@ export function AwayList({
         const awayNow = person.start <= today && person.end >= today;
         const label = awayNow ? "Away now" : countdownLabel(person.start, today);
         return (
-          <li key={`${person.agent}:${person.start}:${person.end}`} className="flex items-center gap-3 rounded-xl bg-[#f8fafc] px-3 py-2.5">
+          <li key={`${person.agent}:${person.start}:${person.end}`} className="flex items-center gap-3 rounded-xl bg-[#16233F] px-3 py-2.5">
             <DateBadge sortKey={person.start} />
             <div className="min-w-0 flex-1">
-              <p className="text-base font-semibold break-words text-[#1a1a1a]">{person.agent}</p>
-              <p className="mt-0.5 text-base text-[#3a3a3a]">{person.range}</p>
+              <p className="text-base font-semibold break-words text-[#F1F5F9]">{person.agent}</p>
+              <p className="mt-0.5 text-base text-[#CBD5E1]">{person.range}</p>
             </div>
             {label ? <StatusPill label={label} /> : null}
           </li>
@@ -213,12 +213,12 @@ export function PendingList({
         return (
           <li
             key={`${row.address}-${row.agent}-${index}`}
-            className={`flex items-start gap-3 rounded-xl border px-3 py-3 shadow-[0_1px_2px_rgba(11,31,58,0.04)] ${late ? "border-[#7f1d1d] bg-[#fff5f5]" : "border-[#6b7c90] bg-white"}`}
+            className={`flex items-start gap-3 rounded-xl border px-3 py-3 shadow-[0_1px_2px_rgba(11,31,58,0.04)] ${late ? "border-[#5A7190] bg-[#3F1515]" : "border-[#5A7190] bg-[#16233F]"}`}
           >
             <DateBadge sortKey={sortKey} />
             <div className="min-w-0 flex-1">
-              <p className="text-base font-semibold break-words text-[#1a1a1a]">{row.address || "Address not set"}</p>
-              <p className="mt-0.5 text-base break-words text-[#3a3a3a]">
+              <p className="text-base font-semibold break-words text-[#F1F5F9]">{row.address || "Address not set"}</p>
+              <p className="mt-0.5 text-base break-words text-[#CBD5E1]">
                 {row.agent || "Agent not set"}
                 {sortKey ? ` · ${formatDateRange(sortKey, sortKey)}` : row.subjectRemovalDate ? ` · ${row.subjectRemovalDate}` : ""}
               </p>
@@ -266,14 +266,14 @@ export function NotaryList({
         return (
           <li
             key={`${row.address}-${index}`}
-            className={`flex items-start gap-3 rounded-xl border px-3 py-3 shadow-[0_1px_2px_rgba(11,31,58,0.04)] ${late ? "border-[#7f1d1d] bg-[#fff5f5]" : "border-[#6b7c90] bg-white"}`}
+            className={`flex items-start gap-3 rounded-xl border px-3 py-3 shadow-[0_1px_2px_rgba(11,31,58,0.04)] ${late ? "border-[#5A7190] bg-[#3F1515]" : "border-[#5A7190] bg-[#16233F]"}`}
           >
             <DateBadge sortKey={sortKey} />
             <div className="min-w-0 flex-1">
-              <p className="text-base font-semibold break-words text-[#1a1a1a]">{row.address || "Address not set"}</p>
-              <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-base text-[#3a3a3a]">
+              <p className="text-base font-semibold break-words text-[#F1F5F9]">{row.address || "Address not set"}</p>
+              <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-base text-[#CBD5E1]">
                 {row.side ? (
-                  <span className="inline-flex h-5 items-center rounded-full bg-white px-2 font-medium text-[#3f3f3f]">{row.side}</span>
+                  <span className="inline-flex h-5 items-center rounded-full bg-[#111C33] px-2 font-medium text-[#CBD5E1]">{row.side}</span>
                 ) : null}
                 <span>{sortKey ? formatDateRange(sortKey, sortKey) : row.closingDate || "No closing date"}</span>
               </p>
@@ -316,7 +316,7 @@ export function CompletionList({
   return (
     <div className="space-y-4">
       <div>
-        <h3 className="mb-2 text-base font-semibold text-[#1a1a1a]">With a completion date ({dated.length})</h3>
+        <h3 className="mb-2 text-base font-semibold text-[#F1F5F9]">With a completion date ({dated.length})</h3>
         {dated.length ? (
           <ShowMore count={dated.length}>
             {(limit) => (
@@ -329,12 +329,12 @@ export function CompletionList({
                   return (
                     <li
                       key={`${row.address}-${row.completionDate}-${index}`}
-                      className={`flex items-start gap-3 rounded-xl border px-3 py-3 shadow-[0_1px_2px_rgba(11,31,58,0.04)] ${late ? "border-[#7f1d1d] bg-[#fff5f5]" : "border-[#6b7c90] bg-white"}`}
+                      className={`flex items-start gap-3 rounded-xl border px-3 py-3 shadow-[0_1px_2px_rgba(11,31,58,0.04)] ${late ? "border-[#5A7190] bg-[#3F1515]" : "border-[#5A7190] bg-[#16233F]"}`}
                     >
                       <DateBadge sortKey={sortKey} />
                       <div className="min-w-0 flex-1">
-                        <p className="text-base font-semibold break-words text-[#1a1a1a]">{row.address || "Address not set"}</p>
-                        {who ? <p className="mt-0.5 text-base break-words text-[#3a3a3a]">{who}</p> : null}
+                        <p className="text-base font-semibold break-words text-[#F1F5F9]">{row.address || "Address not set"}</p>
+                        {who ? <p className="mt-0.5 text-base break-words text-[#CBD5E1]">{who}</p> : null}
                       </div>
                       <StatusPill label={label} />
                     </li>
@@ -344,18 +344,18 @@ export function CompletionList({
             )}
           </ShowMore>
         ) : (
-          <p className="text-base text-[#3a3a3a]">No completion dates yet.</p>
+          <p className="text-base text-[#CBD5E1]">No completion dates yet.</p>
         )}
       </div>
       {undated.length ? (
         <div>
-          <h3 className="mb-2 text-base font-semibold text-[#1a1a1a]">No completion date ({undated.length})</h3>
+          <h3 className="mb-2 text-base font-semibold text-[#F1F5F9]">No completion date ({undated.length})</h3>
           <ul className="space-y-2">
             {undated.map((row, index) => (
-              <li key={`${row.address}-nodate-${index}`} className="flex items-start gap-3 rounded-xl border border-[#6b7c90] bg-white px-3 py-3 shadow-[0_1px_2px_rgba(11,31,58,0.04)]">
+              <li key={`${row.address}-nodate-${index}`} className="flex items-start gap-3 rounded-xl border border-[#5A7190] bg-[#16233F] px-3 py-3">
                 <div className="min-w-0 flex-1">
-                  <p className="text-base font-semibold break-words text-[#1a1a1a]">{row.address || "Address not set"}</p>
-                  <p className="mt-0.5 text-base break-words text-[#3a3a3a]">{[row.client, row.agent, row.side].filter(Boolean).join(" · ") || "No other details"}</p>
+                  <p className="text-base font-semibold break-words text-[#F1F5F9]">{row.address || "Address not set"}</p>
+                  <p className="mt-0.5 text-base break-words text-[#CBD5E1]">{[row.client, row.agent, row.side].filter(Boolean).join(" · ") || "No other details"}</p>
                 </div>
                 <StatusPill label="No date" />
               </li>
@@ -369,14 +369,14 @@ export function CompletionList({
 
 export function OutstandingList({ rows }: { rows: OutstandingNotary[] }) {
   if (!rows.length) {
-    return <p className="text-base text-[#1a1a1a]">No deals are missing notary info.</p>;
+    return <p className="text-base text-[#F1F5F9]">No deals are missing notary info.</p>;
   }
   return (
     <ul className="space-y-2">
       {rows.map((row, index) => (
-        <li key={`${row.address}-${index}`} className="text-base leading-snug break-words text-[#1a1a1a]">
+        <li key={`${row.address}-${index}`} className="text-base leading-snug break-words text-[#F1F5F9]">
           <span className="font-medium">{row.address || "Address not set"}</span>
-          <span className="text-[#3a3a3a]">
+          <span className="text-[#CBD5E1]">
             {row.side ? ` · ${row.side}` : ""}
             {row.closingDate ? ` · ${row.closingDate}` : ""}
           </span>

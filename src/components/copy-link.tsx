@@ -17,12 +17,12 @@ export function CopyLink({ href, label }: { href: string; label: string }) {
   }
 
   return (
-    <span className="inline-flex h-11 overflow-hidden rounded-full border border-[#0B1F3A] bg-white">
+    <span className="inline-flex h-11 overflow-hidden rounded-full border border-[#5A7190] bg-[#111C33]">
       <a
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 px-3 text-base font-semibold text-[#1a1a1a] transition hover:bg-[#0B1F3A] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A] focus-visible:ring-inset"
+        className="inline-flex items-center gap-1.5 px-3 text-base font-semibold text-[#F1F5F9] transition hover:bg-[#1D4ED8] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD] focus-visible:ring-inset"
       >
         <ExternalLink className="size-4" aria-hidden />
         {label}
@@ -30,7 +30,7 @@ export function CopyLink({ href, label }: { href: string; label: string }) {
       <button
         type="button"
         onClick={copy}
-        className="inline-flex items-center gap-1 border-l-2 border-[#0B1F3A] px-3 text-base font-semibold text-[#1a1a1a] transition hover:bg-[#e8eef6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A] focus-visible:ring-inset"
+        className="inline-flex items-center gap-1 border-l-2 border-[#5A7190] px-3 text-base font-semibold text-[#F1F5F9] transition hover:bg-[#1E3A5F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD] focus-visible:ring-inset"
         aria-label={copied ? `${label} link copied` : `Copy ${label} link`}
       >
         {copied ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}

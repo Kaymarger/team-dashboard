@@ -96,7 +96,7 @@ function FormRound({
         <SubmitButton pending={pending} />
       </form>
       {state?.status === "error" ? (
-        <p className="mt-3 rounded-xl bg-[#fee2e2] px-3 py-2 text-sm text-[#7f1d1d]" role="alert">
+        <p className="mt-3 rounded-xl bg-[#3F1515] px-3 py-2 text-sm text-[#FECACA]" role="alert">
           {state.message}
         </p>
       ) : null}
@@ -116,7 +116,7 @@ function PropertyField({
       <Field label="Property">
         <input name="property" required className={controlClass} placeholder="Address" />
         {listingsFailed ? (
-          <span className="text-base leading-snug text-[#3a3a3a]">
+          <span className="text-base leading-snug text-[#CBD5E1]">
             Listings could not be loaded. Type the address.
           </span>
         ) : null}
@@ -246,7 +246,7 @@ function RemoveForm({ pending }: { pending: PendingSubject[] }) {
           <input type="hidden" name="agent" value={row?.agent ?? ""} />
           <input type="hidden" name="subject_removal_date" value={row?.subjectRemovalDate ?? ""} />
           {row ? (
-            <p className="text-sm text-[#3a3a3a]">
+            <p className="text-sm text-[#CBD5E1]">
               {row.agent || "No agent on the sheet"} · {row.subjectRemovalDate || "No removal date"}
             </p>
           ) : null}
@@ -304,7 +304,7 @@ function NewListingFields() {
         <Field label="Offer Date">
           <SegmentedChoices name="offer_date" options={yesNo} required value={offerDate} onChange={setOfferDate} />
           {offerDate === "Yes" ? (
-            <span className="text-base text-[#3a3a3a]">{yesNotesHint}</span>
+            <span className="text-base text-[#CBD5E1]">{yesNotesHint}</span>
           ) : null}
         </Field>
         <Field label="Disclosure">
@@ -328,7 +328,7 @@ function NewListingFields() {
         {showBuilding ? (
           <Field label="Attached / Detached" className="sm:col-span-2">
             <SegmentedChoices name="building_type" options={buildingTypes} required />
-            <span className="text-base leading-snug text-[#3a3a3a]">{pdsNote}</span>
+            <span className="text-base leading-snug text-[#CBD5E1]">{pdsNote}</span>
           </Field>
         ) : null}
         <Field label="Lead Source" className="sm:col-span-2">
@@ -349,7 +349,7 @@ function NewListingFields() {
             ))}
           </select>
           {sourceConfig?.note ? (
-            <span className="text-base text-[#3a3a3a]">{sourceConfig.note}</span>
+            <span className="text-base text-[#CBD5E1]">{sourceConfig.note}</span>
           ) : null}
         </Field>
         {sourceConfig?.detail ? (
@@ -366,14 +366,14 @@ function NewListingFields() {
             onChange={setSignage}
           />
           {signage === "Yes" ? (
-            <span className="text-base text-[#3a3a3a]">{yesNotesHint}</span>
+            <span className="text-base text-[#CBD5E1]">{yesNotesHint}</span>
           ) : null}
         </Field>
         <Field label="Send Listing Onboarding Form to Seller">
           <SegmentedChoices name="send_onboarding_form" options={yesNo} required />
         </Field>
         <div className="flex flex-col gap-1.5 sm:col-span-2">
-          <span className="text-sm font-medium text-[#0f172a]">Seller Emails</span>
+          <span className="text-sm font-medium text-[#F1F5F9]">Seller Emails</span>
           {emails.map((email, index) => (
             <div key={index} className="flex gap-1.5">
               <input
@@ -394,7 +394,7 @@ function NewListingFields() {
               {index > 1 ? (
                 <button
                   type="button"
-                  className="h-12 rounded-xl border border-[#6b7c90] px-2 text-xs text-[#3a3a3a]"
+                  className="h-12 rounded-xl border border-[#5A7190] px-2 text-xs text-[#CBD5E1]"
                   onClick={() => setEmails((current) => current.filter((_, itemIndex) => itemIndex !== index))}
                 >
                   Remove
@@ -404,7 +404,7 @@ function NewListingFields() {
           ))}
           <button
             type="button"
-            className="h-8 self-start rounded-xl border border-[#6b7c90] px-2.5 text-xs font-medium text-[#1f2326]"
+            className="h-8 self-start rounded-xl border border-[#5A7190] px-2.5 text-xs font-medium text-[#F1F5F9]"
             onClick={() => setEmails((current) => [...current, ""])}
           >
             Add Email
@@ -414,7 +414,7 @@ function NewListingFields() {
           <textarea name="notes" rows={3} placeholder="Anything else the team should know" className={`${controlClass} h-auto py-2`} />
         </Field>
       </div>
-      <p className="text-sm font-medium text-[#0B1F3A]">{newListingReminder}</p>
+      <p className="text-sm font-medium text-[#F1F5F9]">{newListingReminder}</p>
     </>
   );
 }
@@ -439,7 +439,7 @@ export function RequestFormPanel({
     return (
       <div className="flex flex-col gap-5">
         <div>
-          <h3 className="text-sm font-semibold text-[#0f172a]">Outstanding</h3>
+          <h3 className="text-sm font-semibold text-[#F1F5F9]">Outstanding</h3>
           <div className="mt-2">
             <OutstandingList rows={outstandingNotary} />
           </div>
