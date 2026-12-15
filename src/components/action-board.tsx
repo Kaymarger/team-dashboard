@@ -62,7 +62,7 @@ const tiles: Tile[] = [
 ];
 
 const tileClass =
-  "group flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl border-2 border-[#5c564e] bg-white px-3 py-2 text-left shadow-[0_1px_2px_rgba(26,39,68,0.06)] transition duration-200 hover:border-[#1a2744] hover:bg-[#f7f5f1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744] focus-visible:ring-offset-2";
+  "group flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl border border-[#6b7c90] bg-white px-3 py-2 text-left shadow-[0_1px_2px_rgba(26,39,68,0.06)] transition duration-200 hover:border-[#0B1F3A] hover:bg-[#e8eef6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A] focus-visible:ring-offset-2";
 
 function fileHref(listing: LinkedListing, id: string): string {
   if (id === "mls") return listing.mlsUrl;
@@ -89,7 +89,7 @@ function ListingFileDialog({
         return (
           <li
             key={`${listing.mls}:${listing.address}`}
-            className="flex min-w-0 flex-col gap-2 rounded-2xl border border-[#5c564e] bg-[#f7f6f3] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+            className="flex min-w-0 flex-col gap-2 rounded-2xl border border-[#6b7c90] bg-[#f8fafc] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <span className="min-w-0 text-base font-semibold break-words text-[#1a1a1a]">{listing.address}</span>
             {href ? (
@@ -153,7 +153,7 @@ export function ActionBoard({
               const Icon = tile.icon;
               const inner = (
                 <>
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#f6f3ee] text-[#1c1c1c] transition duration-200 group-hover:bg-[#f3ece3] group-hover:text-[#5c4319]">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#0B1F3A] text-white transition duration-200 group-hover:bg-[#13294B]">
                     <Icon className="size-4" strokeWidth={1.7} aria-hidden />
                   </span>
                   <span className="min-w-0 text-base leading-snug font-semibold break-words text-[#1a1a1a]">{tile.label}</span>
@@ -190,21 +190,21 @@ export function ActionBoard({
       </section>
 
       {openTile ? (
-        <div className="fixed inset-0 z-50 flex bg-[#1c1c1c]/40 backdrop-blur-[2px] sm:items-center sm:justify-end sm:p-3" onClick={() => setOpenId(null)}>
+        <div className="fixed inset-0 z-50 flex bg-[#0f172a]/40 backdrop-blur-[2px] sm:items-center sm:justify-end sm:p-3" onClick={() => setOpenId(null)}>
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="flex h-dvh w-full max-w-full flex-col bg-white pt-[env(safe-area-inset-top)] shadow-[0_24px_80px_rgba(28,28,28,0.16)] sm:h-[calc(100dvh-1.5rem)] sm:max-w-xl sm:rounded-2xl sm:border sm:border-[#5c564e] sm:pt-0"
+            className="flex h-dvh w-full max-w-full flex-col bg-white pt-[env(safe-area-inset-top)] shadow-[0_24px_80px_rgba(28,28,28,0.16)] sm:h-[calc(100dvh-1.5rem)] sm:max-w-xl sm:rounded-2xl sm:border sm:border-[#6b7c90] sm:pt-0"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#5c564e] px-4 py-4 sm:px-6 sm:py-5">
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#6b7c90] px-4 py-4 sm:px-6 sm:py-5">
               <div className="flex min-w-0 items-start gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#f6f3ee] text-[#1c1c1c]">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#e8eef6] text-[#0f172a]">
                   {OpenIcon ? <OpenIcon className="size-5" strokeWidth={1.7} aria-hidden /> : null}
                 </span>
                 <div className="min-w-0">
-                  <h2 id={titleId} className="text-lg font-semibold tracking-tight text-[#1c1c1c] sm:text-xl">
+                  <h2 id={titleId} className="text-lg font-semibold tracking-tight text-[#0f172a] sm:text-xl">
                     {openTile.label}
                   </h2>
                   <p className="mt-0.5 text-sm text-[#3a3a3a]">{openTile.description}</p>
@@ -213,11 +213,12 @@ export function ActionBoard({
               <button
                 type="button"
                 autoFocus
-                className="flex size-11 shrink-0 items-center justify-center rounded-full text-[#3f3f3f] transition hover:bg-[#f6f3ee] hover:text-[#1c1c1c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744]"
+                className="inline-flex h-11 shrink-0 items-center gap-1 rounded-full border border-[#6b7c90] px-3 text-base font-semibold text-[#0B1F3A] transition hover:bg-[#e8eef6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A]"
                 onClick={() => setOpenId(null)}
                 aria-label="Close"
               >
-                <X className="size-5" />
+                <X className="size-4" aria-hidden />
+                Close
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-5">

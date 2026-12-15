@@ -35,12 +35,12 @@ export function StatusPill({ label }: { label: string }) {
     (label.startsWith("In ") && Number(label.split(" ")[1]) <= 7);
   const Icon = late ? AlertTriangle : missing ? CalendarOff : soon ? Clock : CheckCircle2;
   const tone = late
-    ? "bg-[#8f1d1d] text-white"
+    ? "bg-[#fee2e2] text-[#7f1d1d]"
     : missing
-      ? "bg-[#3a3a3a] text-white"
+      ? "bg-[#e2e8f0] text-[#1e293b]"
       : soon
-        ? "bg-[#8a4b08] text-white"
-        : "bg-[#166534] text-white";
+        ? "bg-[#fef3c7] text-[#78350f]"
+        : "bg-[#dcfce7] text-[#14532d]";
   return (
     <span className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-base font-semibold ${tone}`}>
       <Icon className="size-4" aria-hidden />
@@ -58,7 +58,7 @@ function ShowMore({ count, children }: { count: number; children: (limit: number
       {count > 6 ? (
         <button
           type="button"
-          className="mt-3 inline-flex min-h-11 items-center rounded-full border-2 border-[#1a2744] bg-white px-4 text-base font-semibold text-[#1a2744] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744] focus-visible:ring-offset-2"
+          className="mt-3 inline-flex min-h-11 items-center rounded-full border border-[#0B1F3A] bg-white px-4 text-base font-semibold text-[#0B1F3A] transition hover:bg-[#e8eef6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A] focus-visible:ring-offset-2"
           onClick={() => setOpen((value) => !value)}
         >
           {open ? "Show fewer" : `Show all (${count})`}
@@ -82,8 +82,8 @@ function byUrgency(today: string, key: string | null): number {
 function DateBadge({ sortKey, fallback }: { sortKey: string | null; fallback?: string }) {
   const parts = dateParts(sortKey);
   return (
-    <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border-2 border-[#5c564e] bg-white">
-      <span className="text-[0.7rem] font-semibold tracking-[0.12em] text-[#5c4319] uppercase">
+    <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border border-[#6b7c90] bg-[#e8eef6]">
+      <span className="text-xs font-semibold tracking-wide text-[#0B1F3A] uppercase">
         {parts?.month ?? "Date"}
       </span>
       <span className="text-base leading-none font-semibold text-[#1a1a1a]">{parts?.day ?? fallback ?? "—"}</span>
@@ -93,8 +93,8 @@ function DateBadge({ sortKey, fallback }: { sortKey: string | null; fallback?: s
 
 function EmptyNote({ icon: Icon, children }: { icon: typeof CalendarDays; children: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-[#f7f6f3] px-3 py-3">
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-lg border-2 border-[#5c564e] bg-white text-[#1a2744]">
+    <div className="flex items-center gap-3 rounded-xl border border-[#6b7c90] bg-[#f8fafc] px-3 py-3">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#0B1F3A] text-white">
         <Icon className="size-5" aria-hidden />
       </span>
       <p className="text-base text-[#1a1a1a]">{children}</p>
@@ -127,7 +127,7 @@ export function UpcomingDates({
       {upcoming.map((item, index) => {
         const label = countdownLabel(item.sortKey, today);
         return (
-          <li key={`${item.date}-${item.title}-${index}`} className="flex items-center gap-3 rounded-xl bg-[#f7f6f3] px-3 py-2.5">
+          <li key={`${item.date}-${item.title}-${index}`} className="flex items-center gap-3 rounded-xl bg-[#f8fafc] px-3 py-2.5">
             <DateBadge sortKey={item.sortKey} />
             <div className="min-w-0 flex-1">
               <p className="text-base font-semibold break-words text-[#1a1a1a]">{item.title || "Untitled"}</p>
@@ -164,7 +164,7 @@ export function AwayList({
         const awayNow = person.start <= today && person.end >= today;
         const label = awayNow ? "Away now" : countdownLabel(person.start, today);
         return (
-          <li key={`${person.agent}:${person.start}:${person.end}`} className="flex items-center gap-3 rounded-xl bg-[#f7f6f3] px-3 py-2.5">
+          <li key={`${person.agent}:${person.start}:${person.end}`} className="flex items-center gap-3 rounded-xl bg-[#f8fafc] px-3 py-2.5">
             <DateBadge sortKey={person.start} />
             <div className="min-w-0 flex-1">
               <p className="text-base font-semibold break-words text-[#1a1a1a]">{person.agent}</p>
@@ -213,7 +213,7 @@ export function PendingList({
         return (
           <li
             key={`${row.address}-${row.agent}-${index}`}
-            className={`flex items-start gap-3 rounded-xl border-2 px-3 py-3 ${late ? "border-[#8f1d1d] bg-[#fff5f5]" : "border-[#5c564e] bg-white"}`}
+            className={`flex items-start gap-3 rounded-xl border px-3 py-3 shadow-[0_1px_2px_rgba(11,31,58,0.04)] ${late ? "border-[#7f1d1d] bg-[#fff5f5]" : "border-[#6b7c90] bg-white"}`}
           >
             <DateBadge sortKey={sortKey} />
             <div className="min-w-0 flex-1">
@@ -266,7 +266,7 @@ export function NotaryList({
         return (
           <li
             key={`${row.address}-${index}`}
-            className={`flex items-start gap-3 rounded-xl border-2 px-3 py-3 ${late ? "border-[#8f1d1d] bg-[#fff5f5]" : "border-[#5c564e] bg-white"}`}
+            className={`flex items-start gap-3 rounded-xl border px-3 py-3 shadow-[0_1px_2px_rgba(11,31,58,0.04)] ${late ? "border-[#7f1d1d] bg-[#fff5f5]" : "border-[#6b7c90] bg-white"}`}
           >
             <DateBadge sortKey={sortKey} />
             <div className="min-w-0 flex-1">
@@ -329,7 +329,7 @@ export function CompletionList({
                   return (
                     <li
                       key={`${row.address}-${row.completionDate}-${index}`}
-                      className={`flex items-start gap-3 rounded-xl border-2 px-3 py-3 ${late ? "border-[#8f1d1d] bg-[#fff5f5]" : "border-[#5c564e] bg-white"}`}
+                      className={`flex items-start gap-3 rounded-xl border px-3 py-3 shadow-[0_1px_2px_rgba(11,31,58,0.04)] ${late ? "border-[#7f1d1d] bg-[#fff5f5]" : "border-[#6b7c90] bg-white"}`}
                     >
                       <DateBadge sortKey={sortKey} />
                       <div className="min-w-0 flex-1">
@@ -352,7 +352,7 @@ export function CompletionList({
           <h3 className="mb-2 text-base font-semibold text-[#1a1a1a]">No completion date ({undated.length})</h3>
           <ul className="space-y-2">
             {undated.map((row, index) => (
-              <li key={`${row.address}-nodate-${index}`} className="flex items-start gap-3 rounded-xl border-2 border-[#5c564e] bg-white px-3 py-3">
+              <li key={`${row.address}-nodate-${index}`} className="flex items-start gap-3 rounded-xl border border-[#6b7c90] bg-white px-3 py-3 shadow-[0_1px_2px_rgba(11,31,58,0.04)]">
                 <div className="min-w-0 flex-1">
                   <p className="text-base font-semibold break-words text-[#1a1a1a]">{row.address || "Address not set"}</p>
                   <p className="mt-0.5 text-base break-words text-[#3a3a3a]">{[row.client, row.agent, row.side].filter(Boolean).join(" · ") || "No other details"}</p>

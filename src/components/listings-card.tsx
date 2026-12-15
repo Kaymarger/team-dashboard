@@ -24,7 +24,7 @@ export function ListingsCard({
 
   if (!listings.length && error) {
     return (
-      <p className="rounded-xl bg-[#f6f1ea] px-3 py-3 text-sm leading-relaxed text-[#6b3a2e]">
+      <p className="rounded-xl bg-[#fee2e2] px-3 py-3 text-sm leading-relaxed text-[#7f1d1d]">
         Active listings could not be loaded.
       </p>
     );
@@ -32,15 +32,15 @@ export function ListingsCard({
 
   if (!listings.length) {
     return (
-      <div className="flex items-start gap-3 rounded-xl bg-[#f7f6f3] px-3 py-4">
+      <div className="flex items-start gap-3 rounded-xl bg-[#f8fafc] px-3 py-4">
         <Home className="mt-0.5 size-4 shrink-0 text-[#1f2326]" aria-hidden />
-        <p className="text-sm text-[#3a3a3a]">No active listings right now.</p>
+        <p className="text-base text-[#334155]">No active listings right now.</p>
       </div>
     );
   }
 
   return (
-    <ul className="space-y-2 sm:max-h-[32rem] sm:overflow-y-auto sm:pr-1">
+    <ul className="space-y-2">
       {listings.map((listing, index) => {
         const key = `${listing.mls}:${listing.address}`;
         const open = openKey === key;
@@ -52,16 +52,16 @@ export function ListingsCard({
           { label: "Listing Media", href: listing.mediaUrl },
         ].filter((item) => item.href.trim());
         return (
-          <li key={key} className="overflow-hidden rounded-xl border border-[#5c564e] bg-[#f7f6f3]">
+          <li key={key} className="overflow-hidden rounded-xl border border-[#6b7c90] bg-[#f8fafc]">
             <button
               id={buttonId}
               type="button"
               aria-expanded={open}
               aria-controls={panelId}
-              className="flex min-h-11 w-full items-center gap-2.5 px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744] focus-visible:ring-inset"
+              className="flex min-h-11 w-full items-center gap-2.5 px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A] focus-visible:ring-inset"
               onClick={() => setOpenKey(open ? null : key)}
             >
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#1c1c1c]">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#0f172a]">
                 <Home className="size-4" strokeWidth={1.6} aria-hidden />
               </span>
               <span className="min-w-0 flex-1 text-base leading-snug font-semibold break-words text-[#1a1a1a]">{listing.address}</span>

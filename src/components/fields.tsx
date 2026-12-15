@@ -5,7 +5,7 @@ import { agents } from "@/config/agents";
 import { cn } from "@/lib/utils";
 
 export const controlClass =
-  "h-12 w-full min-w-0 max-w-full rounded-xl border-2 border-[#5c564e] bg-white px-3 text-base text-[#1a1a1a] outline-none transition duration-200 [color-scheme:light] placeholder:text-[#3a3a3a] focus-visible:border-[#1a2744] focus-visible:ring-2 focus-visible:ring-[#1a2744]";
+  "h-12 w-full min-w-0 max-w-full rounded-xl border border-[#6b7c90] bg-white px-3 text-base text-[#1a1a1a] outline-none transition duration-200 [color-scheme:light] placeholder:text-[#3a3a3a] focus-visible:border-[#0B1F3A] focus-visible:ring-2 focus-visible:ring-[#0B1F3A]";
 
 export function Field({
   label,
@@ -65,7 +65,7 @@ export function SegmentedChoices({
   return (
     <div>
       <input type="hidden" name={name} value={current} required={required} />
-      <div role="radiogroup" className="flex flex-wrap gap-1 rounded-xl bg-[#f1efea] p-1">
+      <div role="radiogroup" className="flex flex-wrap gap-1 rounded-xl bg-[#e8eef6] p-1">
         {options.map((option) => {
           const selected = current === option;
           return (
@@ -76,8 +76,8 @@ export function SegmentedChoices({
               aria-checked={selected}
               onClick={() => choose(option)}
               className={cn(
-                "min-h-11 flex-1 rounded-lg px-3 text-base leading-tight font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744]",
-                selected ? "bg-[#1f2326] text-white" : "text-[#3a3a3a] hover:bg-white hover:text-[#1c1c1c]",
+                "min-h-11 flex-1 rounded-lg px-3 text-base leading-tight font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A]",
+                selected ? "bg-[#1f2326] text-white" : "text-[#3a3a3a] hover:bg-white hover:text-[#0f172a]",
               )}
             >
               {option}

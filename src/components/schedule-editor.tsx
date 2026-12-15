@@ -19,7 +19,7 @@ import {
 } from "@/lib/sheet-tables";
 
 const fieldClass =
-  "h-11 w-full min-w-0 rounded-xl border border-[#5c564e] bg-white px-3 text-base text-[#1a2744] outline-none focus-visible:border-[#1a2744] focus-visible:ring-2 focus-visible:ring-[#1a2744]";
+  "h-11 w-full min-w-0 rounded-xl border border-[#6b7c90] bg-white px-3 text-base text-[#0f172a] outline-none focus-visible:border-[#0B1F3A] focus-visible:ring-2 focus-visible:ring-[#0B1F3A]";
 
 function matches(query: string, parts: string[]) {
   const q = query.trim().toLowerCase();
@@ -125,7 +125,7 @@ export function EditableDates({
             setAdding(true);
             setEditing(null);
           }}
-          className="inline-flex h-11 items-center gap-1.5 rounded-full bg-[#1a2744] px-4 text-base font-semibold text-white transition hover:bg-[#24344f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744] focus-visible:ring-offset-2"
+          className="inline-flex h-11 items-center gap-1.5 rounded-full bg-[#0B1F3A] px-4 text-base font-semibold text-white transition hover:bg-[#13294B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A] focus-visible:ring-offset-2"
         >
           <Plus className="size-3.5" aria-hidden />
           Add date
@@ -140,7 +140,7 @@ export function EditableDates({
         />
       ) : null}
       {shown.length === 0 && !adding ? (
-        <p className="rounded-xl border-2 border-[#5c564e] bg-white px-3 py-3 text-base text-[#1a1a1a]">
+        <p className="rounded-xl border border-[#6b7c90] bg-[#f8fafc] px-3 py-3 text-base text-[#0f172a]">
           {query.trim() ? "No dates match that search." : "No important dates yet. Add one."}
         </p>
       ) : (
@@ -156,9 +156,9 @@ export function EditableDates({
                 />
               </li>
             ) : (
-              <li key={`${item.sheetRow}-${item.title}`} className="rounded-xl border-2 border-[#5c564e] bg-white px-3 py-3">
+              <li key={`${item.sheetRow}-${item.title}`} className="rounded-xl border border-[#6b7c90] bg-white px-3 py-3 shadow-[0_1px_2px_rgba(11,31,58,0.04)]">
                 <div className="flex flex-wrap items-start gap-3">
-                  <CalendarDays className="mt-1 size-5 shrink-0 text-[#1a2744]" aria-hidden />
+                  <CalendarDays className="mt-1 size-5 shrink-0 text-[#0B1F3A]" aria-hidden />
                   <div className="min-w-0 flex-1">
                     <p className="text-base font-semibold break-words text-[#1a1a1a]">{item.title || "Untitled"}</p>
                     <p className="text-base break-words text-[#3a3a3a]">
@@ -296,7 +296,7 @@ export function EditableVacations({
             setAdding(true);
             setEditing(null);
           }}
-          className="inline-flex h-11 items-center gap-1.5 rounded-full bg-[#1a2744] px-4 text-base font-semibold text-white transition hover:bg-[#24344f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744] focus-visible:ring-offset-2"
+          className="inline-flex h-11 items-center gap-1.5 rounded-full bg-[#0B1F3A] px-4 text-base font-semibold text-white transition hover:bg-[#13294B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A] focus-visible:ring-offset-2"
         >
           <Plus className="size-3.5" aria-hidden />
           Add time off
@@ -311,7 +311,7 @@ export function EditableVacations({
         />
       ) : null}
       {shown.length === 0 && !adding ? (
-        <p className="rounded-xl border-2 border-[#5c564e] bg-white px-3 py-3 text-base text-[#1a1a1a]">
+        <p className="rounded-xl border border-[#6b7c90] bg-[#f8fafc] px-3 py-3 text-base text-[#0f172a]">
           {query.trim() ? "No one matches that search." : "No vacation days yet. Add one."}
         </p>
       ) : (
@@ -329,9 +329,9 @@ export function EditableVacations({
                 />
               </li>
             ) : (
-              <li key={`${person.sheetRow}-${person.agent}`} className="rounded-xl border-2 border-[#5c564e] bg-white px-3 py-3">
+              <li key={`${person.sheetRow}-${person.agent}`} className="rounded-xl border border-[#6b7c90] bg-white px-3 py-3 shadow-[0_1px_2px_rgba(11,31,58,0.04)]">
                 <div className="flex flex-wrap items-start gap-3">
-                  <Plane className="mt-1 size-5 shrink-0 text-[#1a2744]" aria-hidden />
+                  <Plane className="mt-1 size-5 shrink-0 text-[#0B1F3A]" aria-hidden />
                   <div className="min-w-0 flex-1">
                     <p className="text-base font-semibold break-words text-[#1a1a1a]">{person.agent}</p>
                     <p className="text-base break-words text-[#3a3a3a]">
@@ -381,7 +381,7 @@ function RowActions({
         type="button"
         disabled={disabled}
         onClick={onEdit}
-        className="inline-flex h-11 items-center gap-1 rounded-full border-2 border-[#1a2744] bg-white px-3 text-base font-semibold text-[#1a2744] hover:bg-[#f7f5f1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744] focus-visible:ring-offset-2 disabled:opacity-40"
+        className="inline-flex h-11 items-center gap-1 rounded-full border border-[#0B1F3A] bg-white px-3 text-base font-semibold text-[#0B1F3A] transition hover:bg-[#e8eef6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A] focus-visible:ring-offset-2 disabled:opacity-40"
       >
         <Pencil className="size-4" aria-hidden />
         Edit
@@ -390,7 +390,7 @@ function RowActions({
         type="button"
         disabled={disabled}
         onClick={onDelete}
-        className="inline-flex h-11 items-center gap-1 rounded-full border-2 border-[#8f1d1d] bg-white px-3 text-base font-semibold text-[#8f1d1d] hover:bg-[#fff5f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744] focus-visible:ring-offset-2 disabled:opacity-40"
+        className="inline-flex h-11 items-center gap-1 rounded-full border border-[#7f1d1d] bg-white px-3 text-base font-semibold text-[#7f1d1d] transition hover:bg-[#fff5f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A] focus-visible:ring-offset-2 disabled:opacity-40"
       >
         <Trash2 className="size-4" aria-hidden />
         Delete
@@ -413,14 +413,14 @@ function Confirm({
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2">
       <p className="min-w-0 flex-1 text-base text-[#1a1a1a]">{label}</p>
-      <button type="button" onClick={onCancel} className="inline-flex h-11 items-center rounded-full border-2 border-[#5c564e] px-3 text-base font-semibold text-[#1a1a1a]">
+      <button type="button" onClick={onCancel} className="inline-flex h-11 items-center rounded-full border border-[#6b7c90] px-3 text-base font-semibold text-[#0f172a]">
         Cancel
       </button>
       <button
         type="button"
         disabled={busy}
         onClick={onConfirm}
-        className="inline-flex h-11 items-center rounded-full bg-[#8f1d1d] px-3 text-base font-semibold text-white disabled:opacity-60"
+        className="inline-flex h-11 items-center rounded-full bg-[#7f1d1d] px-3 text-base font-semibold text-white transition hover:bg-[#991b1b] disabled:opacity-60"
       >
         Delete
       </button>
@@ -442,7 +442,7 @@ function DateForm({
   const [draft, setDraft] = useState(initial);
   return (
     <form
-      className="grid gap-2 rounded-xl border-2 border-[#5c564e] bg-white p-3"
+      className="grid gap-2 rounded-xl border border-[#6b7c90] bg-[#f8fafc] p-3"
       onSubmit={(event) => {
         event.preventDefault();
         if (!draft.title.trim() || !draft.date) return;
@@ -472,7 +472,7 @@ function VacationForm({
   const invalid = draft.end < draft.start;
   return (
     <form
-      className="grid gap-2 rounded-xl border-2 border-[#5c564e] bg-white p-3"
+      className="grid gap-2 rounded-xl border border-[#6b7c90] bg-[#f8fafc] p-3"
       onSubmit={(event) => {
         event.preventDefault();
         if (invalid) return;
@@ -490,7 +490,7 @@ function VacationForm({
         <input required type="date" value={draft.start} onChange={(event) => setDraft({ ...draft, start: event.target.value })} className={fieldClass} aria-label="Start date" />
         <input required type="date" value={draft.end} onChange={(event) => setDraft({ ...draft, end: event.target.value })} className={fieldClass} aria-label="End date" />
       </div>
-      {invalid ? <p className="text-sm text-[#6b3a2e]">The end date is before the start date.</p> : null}
+      {invalid ? <p className="text-sm text-[#7f1d1d]">The end date is before the start date.</p> : null}
       <input value={draft.notes} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} placeholder="Notes" className={fieldClass} aria-label="Notes" />
       <FormButtons busy={busy} onCancel={onCancel} />
     </form>
@@ -500,13 +500,13 @@ function VacationForm({
 function FormButtons({ busy, onCancel }: { busy: boolean; onCancel: () => void }) {
   return (
     <div className="flex justify-end gap-2">
-      <button type="button" onClick={onCancel} className="inline-flex h-11 items-center rounded-full border-2 border-[#5c564e] px-3 text-base font-semibold text-[#1a1a1a]">
+      <button type="button" onClick={onCancel} className="inline-flex h-11 items-center rounded-full border border-[#6b7c90] px-3 text-base font-semibold text-[#0f172a]">
         Cancel
       </button>
       <button
         type="submit"
         disabled={busy}
-        className="inline-flex h-11 items-center rounded-full bg-[#1a2744] px-4 text-base font-semibold text-white disabled:opacity-60"
+        className="inline-flex h-11 items-center rounded-full bg-[#0B1F3A] px-4 text-base font-semibold text-white transition hover:bg-[#13294B] disabled:opacity-60"
       >
         {busy ? "Saving…" : "Save"}
       </button>

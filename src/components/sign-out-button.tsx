@@ -11,7 +11,7 @@ export function SignOutButton() {
     <form action={logout}>
       <button
         type="submit"
-        className="inline-flex h-11 items-center rounded-full border border-[#5c564e] bg-white px-4 text-sm font-medium text-[#1c1c1c] transition hover:bg-[#f1efea] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f7f6f3]"
+        className="inline-flex h-11 items-center rounded-full border border-[#6b7c90] bg-white px-4 text-sm font-medium text-[#0f172a] transition hover:bg-[#e8eef6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1F3A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f8fafc]"
       >
         Sign out
       </button>
