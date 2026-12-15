@@ -19,6 +19,13 @@ export function proxy(request: NextRequest) {
       isValidSession(request.cookies.get(TEAM_SESSION_COOKIE)?.value, password),
   );
 
+  if (
+    pathname === "/api/preview-sheet-counts" &&
+    process.env.VERCEL_ENV === "preview"
+  ) {
+    return NextResponse.next();
+  }
+
   if (isLogin(pathname)) {
     if (!authed) return NextResponse.next();
     const next = safeNextPath(request.nextUrl.searchParams.get("next"));
