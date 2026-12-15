@@ -1,4 +1,7 @@
-import { CalendarDays, Plane, Scale, ClipboardList } from "lucide-react";
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { AlertTriangle, CalendarDays, CalendarOff, CheckCircle2, Clock, Plane, Scale, ClipboardList } from "lucide-react";
 import {
   countdownLabel,
   daysBetween,
@@ -22,25 +25,47 @@ function dateParts(sortKey: string | null): { month: string; day: string } | nul
   return { month, day: String(Number(match[3])) };
 }
 
-function Chip({ children, tone }: { children: string; tone: "now" | "soon" | "quiet" | "late" }) {
-  const tones = {
-    now: "bg-[#1c1c1c] text-white",
-    soon: "bg-[#f3ece3] text-[#876c47]",
-    quiet: "bg-[#f4f2ee] text-[#3f3f3f]",
-    late: "bg-[#f6ebe6] text-[#6b3a2e]",
-  };
+export function StatusPill({ label }: { label: string }) {
+  const late = label.includes("overdue");
+  const missing = label === "No date";
+  const soon =
+    label === "Today" ||
+    label === "Tomorrow" ||
+    label === "Away now" ||
+    (label.startsWith("In ") && Number(label.split(" ")[1]) <= 7);
+  const Icon = late ? AlertTriangle : missing ? CalendarOff : soon ? Clock : CheckCircle2;
+  const tone = late
+    ? "bg-[#8f1d1d] text-white"
+    : missing
+      ? "bg-[#3a3a3a] text-white"
+      : soon
+        ? "bg-[#8a4b08] text-white"
+        : "bg-[#166534] text-white";
   return (
-    <span className={`inline-flex h-6 shrink-0 items-center rounded-full px-2.5 text-[0.7rem] font-medium ${tones[tone]}`}>
-      {children}
+    <span className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-base font-semibold ${tone}`}>
+      <Icon className="size-4" aria-hidden />
+      {label}
     </span>
   );
 }
 
-function chipTone(label: string): "now" | "soon" | "quiet" | "late" {
-  if (label.includes("overdue")) return "late";
-  if (label === "Today" || label === "Tomorrow" || label === "Away now") return "now";
-  if (label.startsWith("In ") && Number(label.split(" ")[1]) <= 7) return "soon";
-  return "quiet";
+function ShowMore({ count, children }: { count: number; children: (limit: number) => ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const limit = open ? count : Math.min(count, 6);
+  return (
+    <div>
+      {children(limit)}
+      {count > 6 ? (
+        <button
+          type="button"
+          className="mt-3 inline-flex min-h-11 items-center rounded-full border-2 border-[#1a2744] bg-white px-4 text-base font-semibold text-[#1a2744] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744] focus-visible:ring-offset-2"
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? "Show fewer" : `Show all (${count})`}
+        </button>
+      ) : null}
+    </div>
+  );
 }
 
 function includesQuery(query: string, parts: string[]): boolean {
@@ -57,11 +82,11 @@ function byUrgency(today: string, key: string | null): number {
 function DateBadge({ sortKey, fallback }: { sortKey: string | null; fallback?: string }) {
   const parts = dateParts(sortKey);
   return (
-    <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-[#f6f3ee]">
-      <span className="text-[0.6rem] font-semibold tracking-[0.14em] text-[#876c47] uppercase">
+    <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl border-2 border-[#5c564e] bg-white">
+      <span className="text-[0.7rem] font-semibold tracking-[0.12em] text-[#5c4319] uppercase">
         {parts?.month ?? "Date"}
       </span>
-      <span className="text-base leading-none font-semibold text-[#1c1c1c]">{parts?.day ?? fallback ?? "—"}</span>
+      <span className="text-base leading-none font-semibold text-[#1a1a1a]">{parts?.day ?? fallback ?? "—"}</span>
     </span>
   );
 }
@@ -69,10 +94,10 @@ function DateBadge({ sortKey, fallback }: { sortKey: string | null; fallback?: s
 function EmptyNote({ icon: Icon, children }: { icon: typeof CalendarDays; children: string }) {
   return (
     <div className="flex items-center gap-3 rounded-xl bg-[#f7f6f3] px-3 py-3">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#876c47] shadow-[0_1px_2px_rgba(28,28,28,0.04)]">
-        <Icon className="size-4" aria-hidden />
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-lg border-2 border-[#5c564e] bg-white text-[#1a2744]">
+        <Icon className="size-5" aria-hidden />
       </span>
-      <p className="text-sm text-[#716c65]">{children}</p>
+      <p className="text-base text-[#1a1a1a]">{children}</p>
     </div>
   );
 }
@@ -105,10 +130,10 @@ export function UpcomingDates({
           <li key={`${item.date}-${item.title}-${index}`} className="flex items-center gap-3 rounded-xl bg-[#f7f6f3] px-3 py-2.5">
             <DateBadge sortKey={item.sortKey} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-[#1c1c1c]">{item.title || "Untitled"}</p>
-              {item.notes ? <p className="mt-0.5 line-clamp-1 text-xs text-[#716c65]">{item.notes}</p> : null}
+              <p className="text-base font-semibold break-words text-[#1a1a1a]">{item.title || "Untitled"}</p>
+              {item.notes ? <p className="mt-0.5 line-clamp-1 text-base text-[#3a3a3a]">{item.notes}</p> : null}
             </div>
-            {label ? <Chip tone={chipTone(label)}>{label}</Chip> : null}
+            {label ? <StatusPill label={label} /> : null}
           </li>
         );
       })}
@@ -142,10 +167,10 @@ export function AwayList({
           <li key={`${person.agent}:${person.start}:${person.end}`} className="flex items-center gap-3 rounded-xl bg-[#f7f6f3] px-3 py-2.5">
             <DateBadge sortKey={person.start} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-[#1c1c1c]">{person.agent}</p>
-              <p className="mt-0.5 text-xs text-[#716c65]">{person.range}</p>
+              <p className="text-base font-semibold break-words text-[#1a1a1a]">{person.agent}</p>
+              <p className="mt-0.5 text-base text-[#3a3a3a]">{person.range}</p>
             </div>
-            {label ? <Chip tone={chipTone(label)}>{label}</Chip> : null}
+            {label ? <StatusPill label={label} /> : null}
           </li>
         );
       })}
@@ -178,29 +203,33 @@ export function PendingList({
     );
   }
   return (
-    <ul className="max-h-80 space-y-2 overflow-y-auto">
-      {shown.map((row, index) => {
+    <ShowMore count={shown.length}>
+      {(limit) => (
+    <ul className="space-y-2">
+      {shown.slice(0, limit).map((row, index) => {
         const sortKey = parseSheetDate(row.subjectRemovalDate);
         const label = countdownLabel(sortKey, today);
         const late = Boolean(label?.includes("overdue"));
         return (
           <li
             key={`${row.address}-${row.agent}-${index}`}
-            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${late ? "bg-[#fbf6f3] ring-1 ring-[#e4d0c6]" : "bg-[#f7f6f3]"}`}
+            className={`flex items-start gap-3 rounded-xl border-2 px-3 py-3 ${late ? "border-[#8f1d1d] bg-[#fff5f5]" : "border-[#5c564e] bg-white"}`}
           >
             <DateBadge sortKey={sortKey} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-[#1c1c1c]">{row.address || "Address not set"}</p>
-              <p className="mt-0.5 truncate text-xs text-[#716c65]">
+              <p className="text-base font-semibold break-words text-[#1a1a1a]">{row.address || "Address not set"}</p>
+              <p className="mt-0.5 text-base break-words text-[#3a3a3a]">
                 {row.agent || "Agent not set"}
                 {sortKey ? ` · ${formatDateRange(sortKey, sortKey)}` : row.subjectRemovalDate ? ` · ${row.subjectRemovalDate}` : ""}
               </p>
             </div>
-            {label ? <Chip tone={chipTone(label)}>{label}</Chip> : null}
+            {label ? <StatusPill label={label} /> : null}
           </li>
         );
       })}
     </ul>
+      )}
+    </ShowMore>
   );
 }
 
@@ -222,36 +251,40 @@ export function NotaryList({
   if (!shown.length) {
     return (
       <EmptyNote icon={Scale}>
-        {query.trim() ? "No files match that search." : "None outstanding."}
+        {query.trim() ? "No files match that search." : "No deals are missing notary info."}
       </EmptyNote>
     );
   }
   return (
-    <ul className="max-h-80 space-y-2 overflow-y-auto">
-      {shown.map((row, index) => {
+    <ShowMore count={shown.length}>
+      {(limit) => (
+    <ul className="space-y-2">
+      {shown.slice(0, limit).map((row, index) => {
         const sortKey = parseSheetDate(row.closingDate);
         const label = countdownLabel(sortKey, today);
         const late = Boolean(label?.includes("overdue"));
         return (
           <li
             key={`${row.address}-${index}`}
-            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${late ? "bg-[#fbf6f3] ring-1 ring-[#e4d0c6]" : "bg-[#f7f6f3]"}`}
+            className={`flex items-start gap-3 rounded-xl border-2 px-3 py-3 ${late ? "border-[#8f1d1d] bg-[#fff5f5]" : "border-[#5c564e] bg-white"}`}
           >
             <DateBadge sortKey={sortKey} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-[#1c1c1c]">{row.address || "Address not set"}</p>
-              <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[#716c65]">
+              <p className="text-base font-semibold break-words text-[#1a1a1a]">{row.address || "Address not set"}</p>
+              <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-base text-[#3a3a3a]">
                 {row.side ? (
                   <span className="inline-flex h-5 items-center rounded-full bg-white px-2 font-medium text-[#3f3f3f]">{row.side}</span>
                 ) : null}
                 <span>{sortKey ? formatDateRange(sortKey, sortKey) : row.closingDate || "No closing date"}</span>
               </p>
             </div>
-            {label ? <Chip tone={chipTone(label)}>{label}</Chip> : null}
+            {label ? <StatusPill label={label} /> : null}
           </li>
         );
       })}
     </ul>
+      )}
+    </ShowMore>
   );
 }
 
@@ -274,50 +307,76 @@ export function CompletionList({
   if (!shown.length) {
     return (
       <EmptyNote icon={Scale}>
-        {query.trim() ? "No completions match that search." : "No completion dates on Notary Options yet."}
+        {query.trim() ? "No completions match that search." : "No deals on Notary Options yet."}
       </EmptyNote>
     );
   }
+  const dated = shown.filter((row) => parseSheetDate(row.completionDate));
+  const undated = shown.filter((row) => !parseSheetDate(row.completionDate));
   return (
-    <ul className="max-h-80 space-y-2 overflow-y-auto">
-      {shown.map((row, index) => {
-        const sortKey = parseSheetDate(row.completionDate);
-        const label = countdownLabel(sortKey, today);
-        const late = Boolean(label?.includes("overdue"));
-        const who = [row.client, row.agent].filter(Boolean).join(" · ");
-        return (
-          <li
-            key={`${row.address}-${row.completionDate}-${index}`}
-            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${late ? "bg-[#fbf6f3] ring-1 ring-[#e4d0c6]" : "bg-[#f7f6f3]"}`}
-          >
-            <DateBadge sortKey={sortKey} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-[#1c1c1c]">{row.address || "Address not set"}</p>
-              <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[#716c65]">
-                {row.side ? (
-                  <span className="inline-flex h-5 items-center rounded-full bg-white px-2 font-medium text-[#3f3f3f]">{row.side}</span>
-                ) : null}
-                <span>{who || (sortKey ? formatDateRange(sortKey, sortKey) : row.completionDate || "No completion date")}</span>
-              </p>
-            </div>
-            {label ? <Chip tone={chipTone(label)}>{label}</Chip> : null}
-          </li>
-        );
-      })}
-    </ul>
+    <div className="space-y-4">
+      <div>
+        <h3 className="mb-2 text-base font-semibold text-[#1a1a1a]">With a completion date ({dated.length})</h3>
+        {dated.length ? (
+          <ShowMore count={dated.length}>
+            {(limit) => (
+              <ul className="space-y-2">
+                {dated.slice(0, limit).map((row, index) => {
+                  const sortKey = parseSheetDate(row.completionDate);
+                  const label = countdownLabel(sortKey, today) ?? "No date";
+                  const late = label.includes("overdue");
+                  const who = [row.client, row.agent, row.side].filter(Boolean).join(" · ");
+                  return (
+                    <li
+                      key={`${row.address}-${row.completionDate}-${index}`}
+                      className={`flex items-start gap-3 rounded-xl border-2 px-3 py-3 ${late ? "border-[#8f1d1d] bg-[#fff5f5]" : "border-[#5c564e] bg-white"}`}
+                    >
+                      <DateBadge sortKey={sortKey} />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-base font-semibold break-words text-[#1a1a1a]">{row.address || "Address not set"}</p>
+                        {who ? <p className="mt-0.5 text-base break-words text-[#3a3a3a]">{who}</p> : null}
+                      </div>
+                      <StatusPill label={label} />
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </ShowMore>
+        ) : (
+          <p className="text-base text-[#3a3a3a]">No completion dates yet.</p>
+        )}
+      </div>
+      {undated.length ? (
+        <div>
+          <h3 className="mb-2 text-base font-semibold text-[#1a1a1a]">No completion date ({undated.length})</h3>
+          <ul className="space-y-2">
+            {undated.map((row, index) => (
+              <li key={`${row.address}-nodate-${index}`} className="flex items-start gap-3 rounded-xl border-2 border-[#5c564e] bg-white px-3 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-base font-semibold break-words text-[#1a1a1a]">{row.address || "Address not set"}</p>
+                  <p className="mt-0.5 text-base break-words text-[#3a3a3a]">{[row.client, row.agent, row.side].filter(Boolean).join(" · ") || "No other details"}</p>
+                </div>
+                <StatusPill label="No date" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
 export function OutstandingList({ rows }: { rows: OutstandingNotary[] }) {
   if (!rows.length) {
-    return <p className="text-sm text-[#716c65]">None outstanding.</p>;
+    return <p className="text-base text-[#1a1a1a]">No deals are missing notary info.</p>;
   }
   return (
-    <ul className="max-h-40 space-y-2 overflow-y-auto pr-1">
+    <ul className="space-y-2">
       {rows.map((row, index) => (
-        <li key={`${row.address}-${index}`} className="text-sm leading-snug text-[#1c1c1c]">
+        <li key={`${row.address}-${index}`} className="text-base leading-snug break-words text-[#1a1a1a]">
           <span className="font-medium">{row.address || "Address not set"}</span>
-          <span className="text-[#716c65]">
+          <span className="text-[#3a3a3a]">
             {row.side ? ` · ${row.side}` : ""}
             {row.closingDate ? ` · ${row.closingDate}` : ""}
           </span>

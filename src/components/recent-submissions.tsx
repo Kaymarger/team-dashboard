@@ -56,14 +56,14 @@ export function RecentSubmissions() {
   if (!items.length) return null;
 
   return (
-    <section className="rounded-2xl border border-[#e6e1d8] bg-white p-4 shadow-[0_1px_2px_rgba(28,28,28,0.04)] sm:p-5">
+    <section className="rounded-2xl border border-[#5c564e] bg-white p-4 shadow-[0_1px_2px_rgba(28,28,28,0.04)] sm:p-5">
       <div className="mb-3 flex items-center gap-2.5">
-        <span className="flex size-8 items-center justify-center rounded-lg bg-[#f6f3ee] text-[#876c47]">
+        <span className="flex size-8 items-center justify-center rounded-lg bg-[#f6f3ee] text-[#5c4319]">
           <CheckCircle2 className="size-4" aria-hidden />
         </span>
         <div>
           <h2 className="text-sm font-semibold tracking-tight text-[#1c1c1c]">Sent this session</h2>
-          <p className="text-xs text-[#716c65]">Only requests you submitted in this browser. The sheet still has the full history.</p>
+          <p className="text-xs text-[#3a3a3a]">Only requests you submitted in this browser. The sheet still has the full history.</p>
         </div>
       </div>
       <ul className="space-y-2">
@@ -71,9 +71,9 @@ export function RecentSubmissions() {
           <li key={`${item.at}-${item.title}`} className="flex items-baseline justify-between gap-3 rounded-xl bg-[#f7f6f3] px-3 py-2.5">
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-[#1c1c1c]">{item.title}</p>
-              {item.detail ? <p className="truncate text-xs text-[#716c65]">{item.detail}</p> : null}
+              {item.detail ? <p className="truncate text-xs text-[#3a3a3a]">{item.detail}</p> : null}
             </div>
-            <span className="shrink-0 text-xs text-[#716c65]">{whenLabel(item.at)}</span>
+            <span className="shrink-0 text-xs text-[#3a3a3a]">{whenLabel(item.at)}</span>
           </li>
         ))}
       </ul>

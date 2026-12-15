@@ -34,7 +34,7 @@ export function ListingsCard({
     return (
       <div className="flex items-start gap-3 rounded-xl bg-[#f7f6f3] px-3 py-4">
         <Home className="mt-0.5 size-4 shrink-0 text-[#1f2326]" aria-hidden />
-        <p className="text-sm text-[#716c65]">No active listings right now.</p>
+        <p className="text-sm text-[#3a3a3a]">No active listings right now.</p>
       </div>
     );
   }
@@ -52,24 +52,24 @@ export function ListingsCard({
           { label: "Listing Media", href: listing.mediaUrl },
         ].filter((item) => item.href.trim());
         return (
-          <li key={key} className="overflow-hidden rounded-xl border border-[#e6e1d8] bg-[#f7f6f3]">
+          <li key={key} className="overflow-hidden rounded-xl border border-[#5c564e] bg-[#f7f6f3]">
             <button
               id={buttonId}
               type="button"
               aria-expanded={open}
               aria-controls={panelId}
-              className="flex min-h-11 w-full items-center gap-2.5 px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8875a] focus-visible:ring-inset"
+              className="flex min-h-11 w-full items-center gap-2.5 px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744] focus-visible:ring-inset"
               onClick={() => setOpenKey(open ? null : key)}
             >
               <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#1c1c1c]">
                 <Home className="size-4" strokeWidth={1.6} aria-hidden />
               </span>
-              <span className="min-w-0 flex-1 text-sm leading-snug font-medium break-words text-[#1c1c1c]">{listing.address}</span>
+              <span className="min-w-0 flex-1 text-base leading-snug font-semibold break-words text-[#1a1a1a]">{listing.address}</span>
               {listing.mls ? (
-                <span className="shrink-0 text-xs text-[#716c65]">{listing.mls}</span>
+                <span className="text-base text-[#3a3a3a]">{listing.mls}</span>
               ) : null}
               <ChevronDown
-                className={`size-4 shrink-0 text-[#716c65] transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+                className={`size-4 shrink-0 text-[#3a3a3a] transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
                 aria-hidden
               />
             </button>
@@ -85,7 +85,7 @@ export function ListingsCard({
                   {links.length ? (
                     links.map((item) => <CopyLink key={item.label} href={item.href} label={item.label} />)
                   ) : (
-                    <span className="text-sm text-[#716c65]">Not available yet</span>
+                    <span className="text-sm text-[#3a3a3a]">Not available yet</span>
                   )}
                 </div>
               </div>

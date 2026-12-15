@@ -116,7 +116,7 @@ function PropertyField({
       <Field label="Property">
         <input name="property" required className={controlClass} placeholder="Address" />
         {listingsFailed ? (
-          <span className="text-[0.7rem] leading-snug text-[#716c65]">
+          <span className="text-base leading-snug text-[#3a3a3a]">
             Listings could not be loaded. Type the address.
           </span>
         ) : null}
@@ -246,7 +246,7 @@ function RemoveForm({ pending }: { pending: PendingSubject[] }) {
           <input type="hidden" name="agent" value={row?.agent ?? ""} />
           <input type="hidden" name="subject_removal_date" value={row?.subjectRemovalDate ?? ""} />
           {row ? (
-            <p className="text-sm text-[#716c65]">
+            <p className="text-sm text-[#3a3a3a]">
               {row.agent || "No agent on the sheet"} · {row.subjectRemovalDate || "No removal date"}
             </p>
           ) : null}
@@ -304,7 +304,7 @@ function NewListingFields() {
         <Field label="Offer Date">
           <SegmentedChoices name="offer_date" options={yesNo} required value={offerDate} onChange={setOfferDate} />
           {offerDate === "Yes" ? (
-            <span className="text-[0.72rem] text-[#716c65]">{yesNotesHint}</span>
+            <span className="text-base text-[#3a3a3a]">{yesNotesHint}</span>
           ) : null}
         </Field>
         <Field label="Disclosure">
@@ -328,7 +328,7 @@ function NewListingFields() {
         {showBuilding ? (
           <Field label="Attached / Detached" className="sm:col-span-2">
             <SegmentedChoices name="building_type" options={buildingTypes} required />
-            <span className="text-[0.72rem] leading-snug text-[#716c65]">{pdsNote}</span>
+            <span className="text-base leading-snug text-[#3a3a3a]">{pdsNote}</span>
           </Field>
         ) : null}
         <Field label="Lead Source" className="sm:col-span-2">
@@ -349,7 +349,7 @@ function NewListingFields() {
             ))}
           </select>
           {sourceConfig?.note ? (
-            <span className="text-[0.72rem] text-[#716c65]">{sourceConfig.note}</span>
+            <span className="text-base text-[#3a3a3a]">{sourceConfig.note}</span>
           ) : null}
         </Field>
         {sourceConfig?.detail ? (
@@ -366,7 +366,7 @@ function NewListingFields() {
             onChange={setSignage}
           />
           {signage === "Yes" ? (
-            <span className="text-[0.72rem] text-[#716c65]">{yesNotesHint}</span>
+            <span className="text-base text-[#3a3a3a]">{yesNotesHint}</span>
           ) : null}
         </Field>
         <Field label="Send Listing Onboarding Form to Seller">
@@ -394,7 +394,7 @@ function NewListingFields() {
               {index > 1 ? (
                 <button
                   type="button"
-                  className="h-12 rounded-xl border border-[#d9d5cd] px-2 text-xs text-[#3a3a3a]"
+                  className="h-12 rounded-xl border border-[#5c564e] px-2 text-xs text-[#3a3a3a]"
                   onClick={() => setEmails((current) => current.filter((_, itemIndex) => itemIndex !== index))}
                 >
                   Remove
@@ -404,7 +404,7 @@ function NewListingFields() {
           ))}
           <button
             type="button"
-            className="h-8 self-start rounded-xl border border-[#d9d5cd] px-2.5 text-xs font-medium text-[#1f2326]"
+            className="h-8 self-start rounded-xl border border-[#5c564e] px-2.5 text-xs font-medium text-[#1f2326]"
             onClick={() => setEmails((current) => [...current, ""])}
           >
             Add Email
@@ -414,7 +414,7 @@ function NewListingFields() {
           <textarea name="notes" rows={3} placeholder="Anything else the team should know" className={`${controlClass} h-auto py-2`} />
         </Field>
       </div>
-      <p className="text-sm font-medium text-[#876c47]">{newListingReminder}</p>
+      <p className="text-sm font-medium text-[#5c4319]">{newListingReminder}</p>
     </>
   );
 }

@@ -46,7 +46,7 @@ type ListingRow = {
 const linkIcons = [FolderOpen, LineChart, Home, History];
 
 const cardClass =
-  "rounded-2xl border border-[#e4ddd2] bg-[linear-gradient(180deg,#ffffff_0%,#fbf8f3_100%)] shadow-[0_1px_2px_rgba(26,39,68,0.04),0_16px_40px_rgba(26,39,68,0.06)]";
+  "rounded-2xl border-2 border-[#5c564e] bg-white shadow-[0_1px_2px_rgba(26,39,68,0.06),0_12px_28px_rgba(26,39,68,0.08)]";
 
 function compactVolume(value: string | null): string {
   if (!value) return "—";
@@ -56,30 +56,32 @@ function compactVolume(value: string | null): string {
 }
 
 const searchClass =
-  "h-11 w-full rounded-full border border-[#e6e1d8] bg-[#f7f6f3] pr-4 pl-10 text-base text-[#1c1c1c] outline-none transition placeholder:text-[#716c65] focus-visible:border-[#a8875a] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#a8875a]/40 sm:text-sm";
+  "h-11 w-full rounded-full border-2 border-[#5c564e] bg-white pr-4 pl-10 text-base text-[#1a1a1a] outline-none transition placeholder:text-[#3a3a3a] focus-visible:border-[#1a2744] focus-visible:ring-2 focus-visible:ring-[#1a2744]";
 
 function SectionCard({
+  id,
   icon: Icon,
   title,
   count,
   children,
 }: {
+  id?: string;
   icon: LucideIcon;
   title: string;
   count?: number;
   children: ReactNode;
 }) {
   return (
-    <section className={`${cardClass} min-w-0 p-4 sm:p-5`}>
-      <div className="mb-4 flex items-center justify-between gap-3">
+    <section id={id} className={`${cardClass} min-w-0 scroll-mt-28 p-4 sm:p-5`}>
+      <div className="mb-4 flex items-center justify-between gap-3 border-b-2 border-[#5c564e] pb-3">
         <div className="flex items-center gap-2.5">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-[#f6f3ee] text-[#876c47]">
-            <Icon className="size-4" aria-hidden />
+          <span className="flex size-11 items-center justify-center rounded-lg bg-[#1a2744] text-white">
+            <Icon className="size-5" aria-hidden />
           </span>
-          <h2 className="text-sm font-semibold tracking-tight text-[#1c1c1c]">{title}</h2>
+          <h2 className="text-lg font-semibold tracking-tight text-[#1a1a1a]">{title}</h2>
         </div>
         {typeof count === "number" ? (
-          <span className="text-xs font-medium text-[#716c65]">{count}</span>
+          <span className="text-base font-semibold text-[#1a1a1a]">{count}</span>
         ) : null}
       </div>
       {children}
@@ -93,27 +95,33 @@ function HeroStat({
   hint,
   icon: Icon,
   alert,
+  href,
 }: {
   label: string;
   value: string;
   hint?: string;
   icon: LucideIcon;
   alert?: boolean;
+  href?: string;
 }) {
-  return (
-    <section className={`${cardClass} relative min-w-0 overflow-hidden p-4 sm:p-5`}>
-      <span className={`absolute top-0 left-0 h-full w-1 ${alert ? "bg-[#6b3a2e]" : "bg-[#a8875a]"}`} aria-hidden />
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[0.68rem] font-semibold tracking-[0.14em] text-[#876c47] uppercase">{label}</p>
-          <p className="mt-2 text-2xl font-semibold tracking-tight text-[#1a2744] tabular-nums sm:text-3xl">{value}</p>
-          {hint ? <p className={`mt-1 text-xs ${alert ? "font-medium text-[#6b3a2e]" : "text-[#716c65]"}`}>{hint}</p> : null}
-        </div>
-        <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${alert ? "bg-[#f6ebe6] text-[#6b3a2e]" : "bg-[#f3ece3] text-[#876c47]"}`}>
-          <Icon className="size-4" aria-hidden />
+  const body = (
+    <section className={`${cardClass} relative min-w-0 overflow-hidden p-4 sm:p-5 ${href ? "transition hover:bg-[#f7f5f1]" : ""}`}>
+      <span className={`absolute top-0 left-0 h-full w-1.5 ${alert ? "bg-[#8f1d1d]" : "bg-[#1a2744]"}`} aria-hidden />
+      <p className="text-base leading-tight font-semibold text-[#5c4319] uppercase">{label}</p>
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <p className="text-3xl font-semibold tracking-tight text-[#1a1a1a] tabular-nums sm:text-4xl">{value}</p>
+        <span className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${alert ? "bg-[#8f1d1d] text-white" : "bg-[#1a2744] text-white"}`}>
+          <Icon className="size-5" aria-hidden />
         </span>
       </div>
+      {hint ? <p className={`mt-1 text-base ${alert ? "font-semibold text-[#8f1d1d]" : "text-[#3a3a3a]"}`}>{hint}</p> : null}
     </section>
+  );
+  if (!href) return body;
+  return (
+    <a href={href} className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744] focus-visible:ring-offset-2">
+      {body}
+    </a>
   );
 }
 
@@ -163,7 +171,7 @@ export function DashboardShell({
 
   return (
     <div className="overflow-x-clip">
-      <header className="sticky top-0 z-30 border-b border-[#e6e1d8]/90 bg-white/85 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b-2 border-[#5c564e] bg-white">
         <div className="mx-auto w-full min-w-0 max-w-[1200px] pt-[env(safe-area-inset-top)] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:px-6">
           <div className="flex items-center gap-3 py-3">
             <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -172,16 +180,16 @@ export function DashboardShell({
                 alt=""
                 width={36}
                 height={36}
-                className="h-9 w-9 shrink-0 rounded-xl border border-[#e6e1d8] bg-white object-contain p-1"
+                className="h-9 w-9 shrink-0 rounded-xl border border-[#5c564e] bg-white object-contain p-1"
               />
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold tracking-tight text-[#1c1c1c]">{brand.group}</p>
-                <p className="truncate text-xs text-[#716c65]">Team Dashboard</p>
+                <p className="text-base font-semibold tracking-tight break-words text-[#1a1a1a]">{brand.group}</p>
+                <p className="truncate text-base text-[#3a3a3a]">Team Dashboard</p>
               </div>
             </div>
             <label className="relative hidden w-64 shrink-0 md:block">
               <span className="sr-only">Search</span>
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#716c65]" aria-hidden />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#3a3a3a]" aria-hidden />
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
@@ -192,7 +200,7 @@ export function DashboardShell({
             <form action={logout} className="shrink-0">
               <button
                 type="submit"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#e6e1d8] bg-white px-3 text-sm font-medium text-[#3f3f3f] transition hover:border-[#1c1c1c] hover:text-[#1c1c1c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8875a]"
+                className="inline-flex h-11 items-center gap-1.5 rounded-full border-2 border-[#1a2744] bg-white px-3 text-base font-semibold text-[#1a2744] transition hover:bg-[#1a2744] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744] focus-visible:ring-offset-2"
               >
                 <LogOut className="size-4" aria-hidden />
                 Sign out
@@ -201,7 +209,7 @@ export function DashboardShell({
           </div>
           <label className="relative block pb-3 md:hidden">
             <span className="sr-only">Search</span>
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#716c65]" aria-hidden />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#3a3a3a]" aria-hidden />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -209,7 +217,7 @@ export function DashboardShell({
               className={searchClass}
             />
           </label>
-          <nav aria-label="Sections" className="flex gap-2 overflow-x-auto pb-3">
+          <nav aria-label="Sections" className="flex flex-wrap gap-2 pb-3">
             {[
               ["#overview", "Overview"],
               ["#schedule", "Schedule"],
@@ -219,7 +227,7 @@ export function DashboardShell({
               <a
                 key={href}
                 href={href}
-                className="inline-flex h-9 shrink-0 items-center rounded-full bg-[#f6f3ee] px-3 text-sm font-medium text-[#3f3f3f] transition hover:bg-[#f3ece3] hover:text-[#1c1c1c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8875a]"
+                className="inline-flex h-11 shrink-0 items-center rounded-full border-2 border-[#5c564e] bg-white px-3 text-base font-semibold text-[#1a1a1a] transition hover:border-[#1a2744] hover:bg-[#f7f5f1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744] focus-visible:ring-offset-2"
               >
                 {label}
               </a>
@@ -232,10 +240,10 @@ export function DashboardShell({
       <div className="mx-auto flex w-full min-w-0 max-w-[1200px] flex-col gap-8 pt-6 pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] sm:px-6 sm:pt-8 sm:pb-10">
         <div id="overview" className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-[#1c1c1c] sm:text-3xl">Team Overview</h1>
-            <p className="mt-1 text-sm text-[#716c65]">
+            <h1 className="text-3xl font-semibold tracking-tight text-[#1a1a1a]">Team Overview</h1>
+            <p className="mt-1 text-base text-[#3a3a3a]">
               {dateLabel}
-              <span className="mx-1.5 text-[#c4b8a8]">·</span>
+              <span className="mx-1.5 text-[#5c564e]">·</span>
               Updated {loadedAt}
             </p>
           </div>
@@ -255,29 +263,31 @@ export function DashboardShell({
             hint={overdueCount ? `${overdueCount} overdue` : "None overdue"}
             icon={ClipboardList}
             alert={overdueCount > 0}
+            href="#pending-subjects"
           />
           <HeroStat
-            label="Upcoming completions"
+            label="Completions with dates"
             value={String(completionCount)}
-            hint="From Notary Options"
+            hint={`${notaryOptions.length} Notary Options rows`}
             icon={Scale}
+            href="#completions"
           />
         </div>
 
         <div id="schedule" className="grid scroll-mt-28 items-start gap-4 lg:grid-cols-2">
-          <SectionCard icon={CalendarDays} title="Important Dates" count={upcomingCount}>
+          <SectionCard id="important-dates" icon={CalendarDays} title="Important Dates" count={upcomingCount}>
             <EditableDates dates={dates} today={today} query={query} />
           </SectionCard>
-          <SectionCard icon={Plane} title="Out of Town" count={away.length}>
+          <SectionCard id="out-of-town" icon={Plane} title="Out of Town" count={away.length}>
             <EditableVacations people={away} today={today} query={query} />
           </SectionCard>
-          <SectionCard icon={ClipboardList} title="Pending Subjects" count={pendingSubjects.length}>
+          <SectionCard id="pending-subjects" icon={ClipboardList} title="Pending Subjects" count={pendingSubjects.length}>
             <PendingList rows={pendingSubjects} today={today} query={query} />
           </SectionCard>
-          <SectionCard icon={Scale} title="Completions" count={notaryOptions.length}>
+          <SectionCard id="completions" icon={Scale} title="Completions" count={notaryOptions.length}>
             <CompletionList rows={notaryOptions} today={today} query={query} />
           </SectionCard>
-          <SectionCard icon={Scale} title="Outstanding Notary" count={outstandingNotary.length}>
+          <SectionCard id="outstanding-notary" icon={Scale} title="Outstanding Notary" count={outstandingNotary.length}>
             <NotaryList rows={outstandingNotary} today={today} query={query} />
           </SectionCard>
         </div>
@@ -285,7 +295,7 @@ export function DashboardShell({
         <RecentSubmissions />
 
         <section id="actions" className="min-w-0 scroll-mt-28">
-          <h2 className="mb-3 text-sm font-semibold tracking-tight text-[#1c1c1c]">Actions</h2>
+          <h2 className="mb-3 text-lg font-semibold tracking-tight text-[#1a1a1a]">Actions</h2>
           <ActionBoard
             query={query}
             listings={shownListings}
@@ -299,18 +309,18 @@ export function DashboardShell({
         <section id="current-listings" className={`${cardClass} min-w-0 scroll-mt-24 p-4 sm:p-5`}>
           <div className="mb-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <span className="flex size-8 items-center justify-center rounded-lg bg-[#f6f3ee] text-[#876c47]">
-                <Home className="size-4" aria-hidden />
+              <span className="flex size-11 items-center justify-center rounded-lg bg-[#1a2744] text-white">
+                <Home className="size-5" aria-hidden />
               </span>
-              <h2 className="text-sm font-semibold tracking-tight text-[#1c1c1c]">Current Listings</h2>
+              <h2 className="text-lg font-semibold tracking-tight text-[#1a1a1a]">Current Listings</h2>
             </div>
-            <span className="text-xs font-medium text-[#716c65]">{shownListings.length}</span>
+            <span className="text-base font-semibold text-[#1a1a1a]">{shownListings.length}</span>
           </div>
           <ListingsCard listings={shownListings} error={listingsFailed ? listingsError : null} />
         </section>
 
         <section className={`${cardClass} min-w-0 p-4 sm:p-5`}>
-          <h2 className="text-sm font-semibold tracking-tight text-[#1c1c1c]">Quick Links</h2>
+          <h2 className="border-b-2 border-[#5c564e] pb-3 text-lg font-semibold tracking-tight text-[#1a1a1a]">Quick Links</h2>
           <div className="mt-4 flex w-full min-w-0 gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
             {quickLinks.map((link, index) => {
               const Icon = linkIcons[index] ?? FolderOpen;
@@ -320,7 +330,7 @@ export function DashboardShell({
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-[#e6e1d8] bg-[#f7f6f3] px-4 text-sm font-medium text-[#1c1c1c] transition hover:border-[#1c1c1c] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8875a]"
+                  className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border-2 border-[#5c564e] bg-white px-4 text-base font-semibold text-[#1a1a1a] transition hover:border-[#1a2744] hover:bg-[#f7f5f1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744] focus-visible:ring-offset-2"
                 >
                   <Icon className="size-4" aria-hidden />
                   {link.label}

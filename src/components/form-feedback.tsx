@@ -49,7 +49,7 @@ export function SubmitButton({ pending }: { pending: boolean }) {
       type="submit"
       disabled={pending}
       aria-busy={pending}
-      className="sticky bottom-0 z-10 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1c1c1c] px-4 text-base font-semibold text-white shadow-[0_0_0_12px_#ffffff] transition hover:bg-[#2c2c2c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8875a] focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-60"
+      className="sticky bottom-0 z-10 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1c1c1c] px-4 text-base font-semibold text-white shadow-[0_0_0_12px_#ffffff] transition hover:bg-[#2c2c2c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744] focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-60"
     >
       {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
       {pending ? "Sending…" : "Submit"}
@@ -71,12 +71,12 @@ export function SuccessState({
         <Check className="size-7" strokeWidth={2.4} aria-hidden />
       </span>
       <p className="mt-5 text-2xl font-light tracking-tight text-[#1c1c1c]">{message}</p>
-      <p className="mt-1 text-sm text-[#716c65]">The team has the request.</p>
+      <p className="mt-1 text-sm text-[#3a3a3a]">The team has the request.</p>
       <div className="mt-8 flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
         <button
           type="button"
           onClick={onAnother}
-          className="inline-flex h-12 items-center justify-center rounded-xl bg-[#1f2326] px-5 text-sm font-semibold text-white hover:bg-[#33383c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8875a]"
+          className="inline-flex h-12 items-center justify-center rounded-xl bg-[#1f2326] px-5 text-sm font-semibold text-white hover:bg-[#33383c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744]"
         >
           Submit another
         </button>
@@ -84,7 +84,7 @@ export function SuccessState({
           <button
             type="button"
             onClick={close}
-            className="inline-flex h-12 items-center justify-center rounded-xl border border-[#d9d5cd] px-5 text-sm font-semibold text-[#1c1c1c] hover:bg-[#f1efea] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8875a]"
+            className="inline-flex h-12 items-center justify-center rounded-xl border border-[#5c564e] px-5 text-sm font-semibold text-[#1c1c1c] hover:bg-[#f1efea] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744]"
           >
             Close
           </button>

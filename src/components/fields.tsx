@@ -5,7 +5,7 @@ import { agents } from "@/config/agents";
 import { cn } from "@/lib/utils";
 
 export const controlClass =
-  "h-12 w-full min-w-0 max-w-full rounded-xl border border-[#e6e1d8] bg-[#f7f6f3] px-3 text-base text-[#1c1c1c] outline-none transition duration-200 [color-scheme:light] placeholder:text-[#716c65] focus-visible:border-[#a8875a] focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#a8875a]/45";
+  "h-12 w-full min-w-0 max-w-full rounded-xl border-2 border-[#5c564e] bg-white px-3 text-base text-[#1a1a1a] outline-none transition duration-200 [color-scheme:light] placeholder:text-[#3a3a3a] focus-visible:border-[#1a2744] focus-visible:ring-2 focus-visible:ring-[#1a2744]";
 
 export function Field({
   label,
@@ -18,7 +18,7 @@ export function Field({
 }) {
   return (
     <label className={cn("flex min-w-0 flex-col gap-1", className)}>
-      <span className="text-sm font-medium text-[#1c1c1c]">{label}</span>
+      <span className="text-base font-semibold text-[#1a1a1a]">{label}</span>
       {children}
     </label>
   );
@@ -76,7 +76,7 @@ export function SegmentedChoices({
               aria-checked={selected}
               onClick={() => choose(option)}
               className={cn(
-                "min-h-11 flex-1 rounded-lg px-3 text-base leading-tight font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8875a]",
+                "min-h-11 flex-1 rounded-lg px-3 text-base leading-tight font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744]",
                 selected ? "bg-[#1f2326] text-white" : "text-[#3a3a3a] hover:bg-white hover:text-[#1c1c1c]",
               )}
             >

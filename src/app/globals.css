@@ -33,24 +33,24 @@
 }
 
 :root {
-  --background: #f4f2ee;
-  --foreground: #1c1c1c;
+  --background: #f7f5f1;
+  --foreground: #1a1a1a;
   --card: #ffffff;
-  --card-foreground: #1c1c1c;
-  --primary: #1f2326;
+  --card-foreground: #1a1a1a;
+  --primary: #1a2744;
   --primary-foreground: #ffffff;
-  --secondary: #f1efea;
-  --secondary-foreground: #1f2326;
-  --muted: #f1efea;
-  --muted-foreground: #716c65;
-  --accent: #f1efea;
-  --accent-foreground: #1c1c1c;
-  --destructive: #8f3d32;
-  --border: #e5e2dc;
-  --input: #d9d5cd;
-  --ring: #a8875a;
+  --secondary: #f3eee6;
+  --secondary-foreground: #1a2744;
+  --muted: #f3eee6;
+  --muted-foreground: #3a3a3a;
+  --accent: #f3eee6;
+  --accent-foreground: #1a1a1a;
+  --destructive: #8f1d1d;
+  --border: #5c564e;
+  --input: #5c564e;
+  --ring: #1a2744;
   --radius: 0.875rem;
-  --brand-gray: #716c65;
+  --brand-gray: #3a3a3a;
 }
 
 @layer base {
@@ -70,7 +70,11 @@
   }
   label:has(:required) > span:first-child::after {
     content: " *";
-    color: #876c47;
+    color: #5c4319;
+  }
+  :focus-visible {
+    outline: 3px solid #1a2744;
+    outline-offset: 2px;
   }
   input:user-invalid,
   select:user-invalid,

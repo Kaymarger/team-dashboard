@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CalendarDays, Pencil, Plane, Plus, Trash2 } from "lucide-react";
 import { agents } from "@/config/agents";
 import {
@@ -10,6 +10,7 @@ import {
   saveVacation,
 } from "@/app/schedule-actions";
 import { notify } from "@/components/form-feedback";
+import { StatusPill } from "@/components/readouts";
 import {
   countdownLabel,
   formatDateRange,
@@ -18,7 +19,7 @@ import {
 } from "@/lib/sheet-tables";
 
 const fieldClass =
-  "h-11 w-full min-w-0 rounded-xl border border-[#e6e1d8] bg-white px-3 text-base text-[#1a2744] outline-none focus-visible:border-[#a8875a] focus-visible:ring-2 focus-visible:ring-[#a8875a]/40";
+  "h-11 w-full min-w-0 rounded-xl border border-[#5c564e] bg-white px-3 text-base text-[#1a2744] outline-none focus-visible:border-[#1a2744] focus-visible:ring-2 focus-visible:ring-[#1a2744]";
 
 function matches(query: string, parts: string[]) {
   const q = query.trim().toLowerCase();
@@ -35,12 +36,16 @@ export function EditableDates({
   query?: string;
 }) {
   const [rows, setRows] = useState(dates);
+  const [sourceDates, setSourceDates] = useState(dates);
   const [editing, setEditing] = useState<ImportantDate | null>(null);
   const [adding, setAdding] = useState(false);
   const [confirming, setConfirming] = useState<ImportantDate | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => setRows(dates), [dates]);
+  if (dates !== sourceDates) {
+    setSourceDates(dates);
+    setRows(dates);
+  }
 
   const shown = rows
     .filter((item) => item.when !== "past")
@@ -120,7 +125,7 @@ export function EditableDates({
             setAdding(true);
             setEditing(null);
           }}
-          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1a2744] px-3 text-xs font-semibold text-white transition hover:bg-[#24344f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8875a]"
+          className="inline-flex h-11 items-center gap-1.5 rounded-full bg-[#1a2744] px-4 text-base font-semibold text-white transition hover:bg-[#24344f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744] focus-visible:ring-offset-2"
         >
           <Plus className="size-3.5" aria-hidden />
           Add date
@@ -135,11 +140,11 @@ export function EditableDates({
         />
       ) : null}
       {shown.length === 0 && !adding ? (
-        <p className="rounded-xl bg-[#f7f6f3] px-3 py-3 text-sm text-[#716c65]">
-          {query.trim() ? "No dates match that search." : "Nothing on the calendar yet."}
+        <p className="rounded-xl border-2 border-[#5c564e] bg-white px-3 py-3 text-base text-[#1a1a1a]">
+          {query.trim() ? "No dates match that search." : "No important dates yet. Add one."}
         </p>
       ) : (
-        <ul className="max-h-80 space-y-2 overflow-y-auto">
+        <ul className="space-y-2">
           {shown.map((item) =>
             editing?.sheetRow === item.sheetRow ? (
               <li key={item.sheetRow}>
@@ -151,21 +156,17 @@ export function EditableDates({
                 />
               </li>
             ) : (
-              <li key={`${item.sheetRow}-${item.title}`} className="rounded-xl bg-[#f7f6f3] px-3 py-2.5">
-                <div className="flex items-center gap-3">
-                  <CalendarDays className="size-4 shrink-0 text-[#9a7344]" aria-hidden />
+              <li key={`${item.sheetRow}-${item.title}`} className="rounded-xl border-2 border-[#5c564e] bg-white px-3 py-3">
+                <div className="flex flex-wrap items-start gap-3">
+                  <CalendarDays className="mt-1 size-5 shrink-0 text-[#1a2744]" aria-hidden />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-[#1a2744]">{item.title || "Untitled"}</p>
-                    <p className="truncate text-xs text-[#716c65]">
+                    <p className="text-base font-semibold break-words text-[#1a1a1a]">{item.title || "Untitled"}</p>
+                    <p className="text-base break-words text-[#3a3a3a]">
                       {item.date}
                       {item.notes ? ` · ${item.notes}` : ""}
                     </p>
                   </div>
-                  {item.sortKey ? (
-                    <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-[#f3ece3] px-2 text-[0.7rem] font-medium text-[#8c6b3e]">
-                      {countdownLabel(item.sortKey, today)}
-                    </span>
-                  ) : null}
+                  {item.sortKey ? <StatusPill label={countdownLabel(item.sortKey, today) || "No date"} /> : <StatusPill label="No date" />}
                   <RowActions
                     disabled={busy || item.sheetRow < 2}
                     onEdit={() => {
@@ -202,12 +203,16 @@ export function EditableVacations({
   query?: string;
 }) {
   const [rows, setRows] = useState(people);
+  const [sourcePeople, setSourcePeople] = useState(people);
   const [editing, setEditing] = useState<AwayAgent | null>(null);
   const [adding, setAdding] = useState(false);
   const [confirming, setConfirming] = useState<AwayAgent | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => setRows(people), [people]);
+  if (people !== sourcePeople) {
+    setSourcePeople(people);
+    setRows(people);
+  }
 
   const shown = rows.filter((person) => matches(query, [person.agent, person.range, person.notes]));
 
@@ -291,7 +296,7 @@ export function EditableVacations({
             setAdding(true);
             setEditing(null);
           }}
-          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1a2744] px-3 text-xs font-semibold text-white transition hover:bg-[#24344f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8875a]"
+          className="inline-flex h-11 items-center gap-1.5 rounded-full bg-[#1a2744] px-4 text-base font-semibold text-white transition hover:bg-[#24344f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744] focus-visible:ring-offset-2"
         >
           <Plus className="size-3.5" aria-hidden />
           Add time off
@@ -306,11 +311,11 @@ export function EditableVacations({
         />
       ) : null}
       {shown.length === 0 && !adding ? (
-        <p className="rounded-xl bg-[#f7f6f3] px-3 py-3 text-sm text-[#716c65]">
-          {query.trim() ? "No one matches that search." : "No upcoming time off."}
+        <p className="rounded-xl border-2 border-[#5c564e] bg-white px-3 py-3 text-base text-[#1a1a1a]">
+          {query.trim() ? "No one matches that search." : "No vacation days yet. Add one."}
         </p>
       ) : (
-        <ul className="max-h-80 space-y-2 overflow-y-auto">
+        <ul className="space-y-2">
           {shown.map((person) => {
             const awayNow = person.start <= today && person.end >= today;
             const label = awayNow ? "Away now" : countdownLabel(person.start, today);
@@ -324,23 +329,17 @@ export function EditableVacations({
                 />
               </li>
             ) : (
-              <li key={`${person.sheetRow}-${person.agent}`} className="rounded-xl bg-[#f7f6f3] px-3 py-2.5">
-                <div className="flex items-center gap-3">
-                  <Plane className="size-4 shrink-0 text-[#9a7344]" aria-hidden />
+              <li key={`${person.sheetRow}-${person.agent}`} className="rounded-xl border-2 border-[#5c564e] bg-white px-3 py-3">
+                <div className="flex flex-wrap items-start gap-3">
+                  <Plane className="mt-1 size-5 shrink-0 text-[#1a2744]" aria-hidden />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-[#1a2744]">{person.agent}</p>
-                    <p className="truncate text-xs text-[#716c65]">
+                    <p className="text-base font-semibold break-words text-[#1a1a1a]">{person.agent}</p>
+                    <p className="text-base break-words text-[#3a3a3a]">
                       {person.range}
                       {person.notes ? ` · ${person.notes}` : ""}
                     </p>
                   </div>
-                  {label ? (
-                    <span
-                      className={`inline-flex h-6 shrink-0 items-center rounded-full px-2 text-[0.7rem] font-medium ${awayNow ? "bg-[#1a2744] text-white" : "bg-[#f3ece3] text-[#8c6b3e]"}`}
-                    >
-                      {label}
-                    </span>
-                  ) : null}
+                  {label ? <StatusPill label={label} /> : null}
                   <RowActions
                     disabled={busy || person.sheetRow < 2}
                     onEdit={() => {
@@ -377,24 +376,24 @@ function RowActions({
   onDelete: () => void;
 }) {
   return (
-    <span className="flex shrink-0 gap-1">
+    <span className="flex shrink-0 flex-wrap gap-1">
       <button
         type="button"
         disabled={disabled}
         onClick={onEdit}
-        className="inline-flex size-9 items-center justify-center rounded-full text-[#1a2744] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8875a] disabled:opacity-40"
-        aria-label="Edit"
+        className="inline-flex h-11 items-center gap-1 rounded-full border-2 border-[#1a2744] bg-white px-3 text-base font-semibold text-[#1a2744] hover:bg-[#f7f5f1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744] focus-visible:ring-offset-2 disabled:opacity-40"
       >
-        <Pencil className="size-3.5" aria-hidden />
+        <Pencil className="size-4" aria-hidden />
+        Edit
       </button>
       <button
         type="button"
         disabled={disabled}
         onClick={onDelete}
-        className="inline-flex size-9 items-center justify-center rounded-full text-[#6b3a2e] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a8875a] disabled:opacity-40"
-        aria-label="Delete"
+        className="inline-flex h-11 items-center gap-1 rounded-full border-2 border-[#8f1d1d] bg-white px-3 text-base font-semibold text-[#8f1d1d] hover:bg-[#fff5f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a2744] focus-visible:ring-offset-2 disabled:opacity-40"
       >
-        <Trash2 className="size-3.5" aria-hidden />
+        <Trash2 className="size-4" aria-hidden />
+        Delete
       </button>
     </span>
   );
@@ -413,15 +412,15 @@ function Confirm({
 }) {
   return (
     <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-white px-3 py-2">
-      <p className="min-w-0 flex-1 text-sm text-[#1a2744]">{label}</p>
-      <button type="button" onClick={onCancel} className="h-9 rounded-full px-3 text-sm text-[#3f3f3f]">
+      <p className="min-w-0 flex-1 text-base text-[#1a1a1a]">{label}</p>
+      <button type="button" onClick={onCancel} className="inline-flex h-11 items-center rounded-full border-2 border-[#5c564e] px-3 text-base font-semibold text-[#1a1a1a]">
         Cancel
       </button>
       <button
         type="button"
         disabled={busy}
         onClick={onConfirm}
-        className="h-9 rounded-full bg-[#6b3a2e] px-3 text-sm font-semibold text-white disabled:opacity-60"
+        className="inline-flex h-11 items-center rounded-full bg-[#8f1d1d] px-3 text-base font-semibold text-white disabled:opacity-60"
       >
         Delete
       </button>
@@ -443,7 +442,7 @@ function DateForm({
   const [draft, setDraft] = useState(initial);
   return (
     <form
-      className="grid gap-2 rounded-xl bg-white p-3 ring-1 ring-[#e6e1d8]"
+      className="grid gap-2 rounded-xl border-2 border-[#5c564e] bg-white p-3"
       onSubmit={(event) => {
         event.preventDefault();
         if (!draft.title.trim() || !draft.date) return;
@@ -473,7 +472,7 @@ function VacationForm({
   const invalid = draft.end < draft.start;
   return (
     <form
-      className="grid gap-2 rounded-xl bg-white p-3 ring-1 ring-[#e6e1d8]"
+      className="grid gap-2 rounded-xl border-2 border-[#5c564e] bg-white p-3"
       onSubmit={(event) => {
         event.preventDefault();
         if (invalid) return;
@@ -501,13 +500,13 @@ function VacationForm({
 function FormButtons({ busy, onCancel }: { busy: boolean; onCancel: () => void }) {
   return (
     <div className="flex justify-end gap-2">
-      <button type="button" onClick={onCancel} className="h-10 rounded-full px-3 text-sm text-[#3f3f3f]">
+      <button type="button" onClick={onCancel} className="inline-flex h-11 items-center rounded-full border-2 border-[#5c564e] px-3 text-base font-semibold text-[#1a1a1a]">
         Cancel
       </button>
       <button
         type="submit"
         disabled={busy}
-        className="h-10 rounded-full bg-[#1a2744] px-4 text-sm font-semibold text-white disabled:opacity-60"
+        className="inline-flex h-11 items-center rounded-full bg-[#1a2744] px-4 text-base font-semibold text-white disabled:opacity-60"
       >
         {busy ? "Saving…" : "Save"}
       </button>

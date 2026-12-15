@@ -36,7 +36,7 @@ export default async function HomePage() {
   return (
     <>
       {data.sheetError ? (
-        <p className="mx-auto mt-4 w-[min(100%-2rem,72rem)] rounded-2xl border border-[#e5e2dc] bg-[#f6f1ea] px-4 py-3 text-sm text-[#6b3a2e]" role="alert">
+        <p className="mx-auto mt-4 w-[min(100%-2rem,72rem)] rounded-2xl border border-[#5c564e] bg-[#f6f1ea] px-4 py-3 text-sm text-[#6b3a2e]" role="alert">
           {data.sheetError}
         </p>
       ) : null}

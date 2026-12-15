@@ -122,7 +122,7 @@ export function CincTicketForm() {
           multiple
           className={`${controlClass} py-2 file:mr-3 file:rounded-lg file:border-0 file:bg-[#f1efea] file:px-2 file:py-1 file:text-xs file:font-medium file:text-[#1f2326]`}
         />
-        <span className="text-sm text-[#716c65]">Optional. Up to 3 images.</span>
+        <span className="text-sm text-[#3a3a3a]">Optional. Up to 3 images.</span>
       </Field>
       <SubmitButton pending={pending} />
       {notice?.status === "error" ? (

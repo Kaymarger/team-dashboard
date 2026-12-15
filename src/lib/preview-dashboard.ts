@@ -89,6 +89,11 @@ export function previewDashboard(): DashboardData | null {
       { address: "216 1777 W 7th Ave, Vancouver", side: "Buyer", agent: "Casey Archibald", client: "Lee", completionDate: "Dec 12, 2026" },
       { address: "1907 E 40th Ave, Vancouver", side: "Seller", agent: "Cassie Kang", client: "Nguyen", completionDate: "Dec 20, 2026" },
       { address: "90 Tidewater Way, Lions Bay", side: "Seller", agent: "Kevin Barrett", client: "Patel", completionDate: "Jan 8, 2027" },
+      { address: "18 Maple St, Vancouver", side: "Buyer", agent: "Ann-Marie Copping", client: "Singh", completionDate: "Jan 15, 2027" },
+      { address: "44 Oak St, Burnaby", side: "Seller", agent: "Doris Stratoberdha", client: "Chen", completionDate: "Jan 22, 2027" },
+      { address: "9 Fir St, Vancouver", side: "Buyer", agent: "Chantel Machnik", client: "Ali", completionDate: "Feb 2, 2027" },
+      { address: "2 Cedar Ave, Richmond", side: "Seller", agent: "Denisse Moran", client: "Brown", completionDate: "Feb 10, 2027" },
+      { address: "Presale hold, Vancouver", side: "Buyer", agent: "Anastasiia Borovyk", client: "Kim", completionDate: "" },
     ],
     pendingSubjects: [
       { address: "Queens, Vancouver", agent: "Casey Archibald", subjectRemovalDate: "2026-11-13" },
