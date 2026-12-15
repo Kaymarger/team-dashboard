@@ -165,14 +165,10 @@ export function DashboardShell({
     const key = parseSheetDate(row.subjectRemovalDate);
     return Boolean(key && key < today);
   }).length;
-  const completionCount = notaryOptions.filter((row) => {
-    const key = parseSheetDate(row.completionDate);
-    return Boolean(key && key >= today);
-  }).length;
 
   return (
     <div className="overflow-x-clip">
-      <header className="sticky top-0 z-30 border-b border-[#C9A227] bg-[#070E1C] text-[#F1F5F9]">
+      <header className="sticky top-0 z-30 border-b border-[#5A7190] bg-[#070E1C] text-[#F1F5F9]">
         <div className="mx-auto w-full min-w-0 max-w-[1200px] pt-[env(safe-area-inset-top)] pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:px-6">
           <div className="flex items-center gap-3 py-3">
             <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -250,7 +246,7 @@ export function DashboardShell({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-3">
           <HeroStat label="Transactions YTD" value={ytd ?? "—"} icon={TrendingUp} />
           <HeroStat
             label="Team Volume YTD"
@@ -264,13 +260,6 @@ export function DashboardShell({
             hint={extendedCount ? `${extendedCount} extended` : "None overdue"}
             icon={ClipboardList}
             href="#pending-subjects"
-          />
-          <HeroStat
-            label="Upcoming Completions"
-            value={String(completionCount)}
-            hint={`of ${notaryOptions.length} total deals`}
-            icon={Scale}
-            href="#completions"
           />
         </div>
 

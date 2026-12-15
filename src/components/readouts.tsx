@@ -28,21 +28,23 @@ function dateParts(sortKey: string | null): { month: string; day: string } | nul
 
 export function StatusPill({ label }: { label: string }) {
   const late = label.includes("overdue");
-  const extended = label === "Extended";
+  const distinct = label === "Extended" || label === "Away now";
   const missing = label === "No date";
   const soon =
-    label === "Today" ||
-    label === "Tomorrow" ||
-    label === "Away now" ||
-    (label.startsWith("In ") && Number(label.split(" ")[1]) <= 7);
-  const Icon = late ? AlertTriangle : missing ? CalendarOff : soon || extended ? Clock : CheckCircle2;
+    !distinct &&
+    (label === "Today" ||
+      label === "Tomorrow" ||
+      (label.startsWith("In ") && Number(label.split(" ")[1]) <= 7));
+  const Icon = late ? AlertTriangle : missing ? CalendarOff : soon || distinct ? Clock : CheckCircle2;
   const tone = late
-    ? "bg-[#5C1A1A] text-[#FECACA]"
-    : missing
-      ? "bg-[#243044] text-[#E2E8F0]"
-      : soon || extended
-        ? "bg-[#4A3008] text-[#FDE68A]"
-        : "bg-[#0F3D24] text-[#BBF7D0]";
+    ? "border border-[#FECACA] bg-[#5C1A1A] text-[#FECACA]"
+    : distinct
+      ? "border border-[#C4B5FD] bg-[rgba(139,92,246,0.22)] text-[#E9D5FF]"
+      : missing
+        ? "border border-[#94A3B8] bg-[#243044] text-[#E2E8F0]"
+        : soon
+          ? "border border-[#93C5FD] bg-[rgba(59,130,246,0.18)] text-[#93C5FD]"
+          : "border border-[#86EFAC] bg-[#0F3D24] text-[#BBF7D0]";
   return (
     <span className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-base font-semibold ${tone}`}>
       <Icon className="size-4" aria-hidden />
