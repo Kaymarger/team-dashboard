@@ -73,7 +73,7 @@ function SectionCard({
   children: ReactNode;
 }) {
   return (
-    <section id={id} className={`${cardClass} mb-4 min-w-0 break-inside-avoid scroll-mt-28 p-4`}>
+    <section id={id} className={`${cardClass} min-w-0 scroll-mt-28 p-4`}>
       <div className="mb-3 flex items-center justify-between gap-3 rounded-xl bg-[#16233F] px-3 py-2">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#1E3A5F] text-[#93C5FD]">
@@ -106,8 +106,8 @@ function HeroStat({
   href?: string;
 }) {
   const body = (
-    <section className={`${cardClass} relative flex h-full min-w-0 flex-col overflow-hidden ${href ? "transition hover:-translate-y-px hover:shadow-[0_12px_32px_rgba(0,0,0,0.35)]" : ""}`}>
-      <div className="flex min-h-[4.75rem] items-center justify-between gap-3 border-b border-[#5A7190] bg-[#16233F] px-4 py-3">
+    <section className={`${cardClass} min-w-0 ${href ? "transition hover:border-[#93C5FD]" : ""}`}>
+      <div className="flex items-center justify-between gap-3 border-b border-[#5A7190] bg-[#16233F] px-4 py-3">
         <p className="text-base leading-tight font-semibold text-[#F1F5F9] uppercase">{label}</p>
         <Icon className={`size-5 shrink-0 ${alert ? "text-[#FECACA]" : "text-[#93C5FD]"}`} aria-hidden />
       </div>
@@ -119,7 +119,7 @@ function HeroStat({
   );
   if (!href) return body;
   return (
-    <a href={href} className="block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A1222]">
+    <a href={href} className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A1222]">
       {body}
     </a>
   );
@@ -250,7 +250,7 @@ export function DashboardShell({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <HeroStat label="Transactions YTD" value={ytd ?? "—"} icon={TrendingUp} />
           <HeroStat
             label="Team Volume YTD"
@@ -274,22 +274,26 @@ export function DashboardShell({
           />
         </div>
 
-        <div id="schedule" className="scroll-mt-28 columns-1 gap-4 md:columns-2">
-          <SectionCard id="important-dates" icon={CalendarDays} title="Important Dates" count={upcomingCount}>
-            <EditableDates dates={dates} today={today} query={query} />
-          </SectionCard>
-          <SectionCard id="out-of-town" icon={Plane} title="Out of Town" count={away.length}>
-            <EditableVacations people={away} today={today} query={query} />
-          </SectionCard>
-          <SectionCard id="pending-subjects" icon={ClipboardList} title="Pending Subjects" count={pending.length}>
-            <PendingList rows={pending} today={today} query={query} />
-          </SectionCard>
-          <SectionCard id="completions" icon={Scale} title="Completions" count={notaryOptions.length}>
-            <CompletionList rows={notaryOptions} today={today} query={query} />
-          </SectionCard>
-          <SectionCard id="outstanding-notary" icon={Scale} title="Outstanding Notary" count={outstandingNotary.length}>
-            <NotaryList rows={outstandingNotary} today={today} query={query} />
-          </SectionCard>
+        <div id="schedule" className="flex scroll-mt-28 flex-col gap-4 min-[900px]:flex-row min-[900px]:items-start">
+          <div className="flex min-w-0 flex-1 flex-col gap-4">
+            <SectionCard id="important-dates" icon={CalendarDays} title="Important Dates" count={upcomingCount}>
+              <EditableDates dates={dates} today={today} query={query} />
+            </SectionCard>
+            <SectionCard id="out-of-town" icon={Plane} title="Out of Town" count={away.length}>
+              <EditableVacations people={away} today={today} query={query} />
+            </SectionCard>
+            <SectionCard id="pending-subjects" icon={ClipboardList} title="Pending Subjects" count={pending.length}>
+              <PendingList rows={pending} today={today} query={query} />
+            </SectionCard>
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-4">
+            <SectionCard id="completions" icon={Scale} title="Completions" count={notaryOptions.length}>
+              <CompletionList rows={notaryOptions} today={today} query={query} />
+            </SectionCard>
+            <SectionCard id="outstanding-notary" icon={Scale} title="Outstanding Notary" count={outstandingNotary.length}>
+              <NotaryList rows={outstandingNotary} today={today} query={query} />
+            </SectionCard>
+          </div>
         </div>
 
         <RecentSubmissions />
