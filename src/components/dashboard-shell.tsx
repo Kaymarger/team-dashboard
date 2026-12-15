@@ -266,9 +266,9 @@ export function DashboardShell({
             href="#pending-subjects"
           />
           <HeroStat
-            label="Completions with dates"
+            label="Upcoming Completions"
             value={String(completionCount)}
-            hint={`${notaryOptions.length} Notary Options rows`}
+            hint={`of ${notaryOptions.length} total deals`}
             icon={Scale}
             href="#completions"
           />
