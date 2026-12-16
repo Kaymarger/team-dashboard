@@ -22,6 +22,8 @@ export type OutstandingNotary = {
   address: string;
   side: string;
   closingDate: string;
+  buyerMissing: boolean;
+  sellerMissing: boolean;
 };
 
 /** A deal on the read-only Notary Options tab. */
@@ -258,6 +260,7 @@ export type AwayAgent = {
   range: string;
   notes: string;
   status: string;
+  addedBy: string;
   sheetRow: number;
 };
 
@@ -318,6 +321,7 @@ export function awayAgentsFrom(
         range: formatDateRange(start, end),
         notes: row.notes ?? "",
         status: row.status ?? "",
+        addedBy: row.added_by ?? "",
         sheetRow,
       };
     })
@@ -390,14 +394,62 @@ export function notaryOptionsFrom(rows: string[][]): NotaryOption[] {
     .filter((row) => row.address || row.completionDate);
 }
 
+function textSaysMissing(value: string): boolean | null {
+  const cleaned = value.trim().toLowerCase();
+  if (!cleaned) return null;
+  if (["missing", "outstanding", "yes", "y", "true", "x", "needed"].includes(cleaned)) return true;
+  if (["no", "n", "false", "complete", "completed", "done", "received"].includes(cleaned)) return false;
+  return null;
+}
+
+function notarySidesFrom(row: Record<string, string>): { buyerMissing: boolean; sellerMissing: boolean } {
+  const side = (row.side ?? "").toLowerCase();
+  let buyer = false;
+  let seller = false;
+  if (/both|buyer\s*(?:&|and|\/|,)\s*seller|seller\s*(?:&|and|\/|,)\s*buyer/.test(side)) {
+    buyer = true;
+    seller = true;
+  } else {
+    if (side.includes("buyer")) buyer = true;
+    if (side.includes("seller")) seller = true;
+  }
+
+  const buyerKeys = Object.keys(row).filter((key) => key.includes("buyer") && !key.includes("seller"));
+  const sellerKeys = Object.keys(row).filter((key) => key.includes("seller") && !key.includes("buyer"));
+  const fromColumns = (keys: string[]): boolean | null => {
+    if (!keys.length) return null;
+    let missing = false;
+    let filled = false;
+    for (const key of keys) {
+      const value = row[key] ?? "";
+      const flag = textSaysMissing(value);
+      if (flag === true || !value.trim()) missing = true;
+      else if (flag === false) filled = true;
+      else filled = true;
+    }
+    if (filled && !missing) return false;
+    return missing;
+  };
+  const buyerColumn = fromColumns(buyerKeys);
+  const sellerColumn = fromColumns(sellerKeys);
+  if (buyerColumn !== null) buyer = buyerColumn;
+  if (sellerColumn !== null) seller = sellerColumn;
+  if (!buyer && !seller) {
+    buyer = true;
+    seller = true;
+  }
+  return { buyerMissing: buyer, sellerMissing: seller };
+}
+
 export function outstandingNotaryFrom(rows: string[][]): OutstandingNotary[] {
-  return objectsFrom(rows, ["address", "side", "closing_date"])
-    .filter((row) => row.address || row.side || row.closing_date)
-    .map((row) => ({
+  return indexedObjects(rows, ["address", "side", "closing_date"])
+    .map(({ record: row }) => ({
       address: row.address ?? "",
       side: row.side ?? "",
       closingDate: row.closing_date ?? "",
-    }));
+      ...notarySidesFrom(row),
+    }))
+    .filter((row) => row.address || row.side || row.closingDate);
 }
 
 export function pendingSubjectsFrom(rows: string[][]): PendingSubject[] {

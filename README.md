@@ -39,10 +39,10 @@ The backend bot fills every read-only tab. This app only reads them.
 
 | Tab | Columns | What the page shows |
 | --- | --- | --- |
-| `Important Dates` | `date`, `title`, `notes`, then `added_by` at the end | Compact list, upcoming dates first (including today, America/Vancouver), then undated, then past. `added_by` is a team member. A blank value shows no “Added by” line. Adding or editing this column does not change any other column, including `status` if that column exists. |
+| `Important Dates` | `date`, `title`, `notes`, then `added_by` and `status` appended if missing | Compact list, upcoming dates first (including today, America/Vancouver), then undated, then past. `added_by` is a team member. A blank value shows no “Added by” line. A new row sets `status` to `new`. Editing changes the date, title, notes, and `added_by` only. |
 | `Stats` | a row whose cell is `transactions_ytd` or `team_volume_ytd`, and the next cell on that row is the number. A `key` / `value` header row is fine. | Transactions YTD, and Team Volume YTD formatted as currency. |
 | `Listing Files` | `address`, `mls_url`, `strata_url`, `media_url` | Active listings. Current Listings, Feature Sheets, and the MLS Sheet, Strata Documents, and Listing Media dialogs use these addresses. A blank URL is hidden on the address row and shown as “Not available yet” in those dialogs. If this tab has no addresses, the page falls back to the featured-properties scrape. |
-| `Outstanding Notary` | `address`, `side`, `closing_date` | Deals still missing notary info. Shown as its own list, and inside Notary Info. |
+| `Outstanding Notary` | `address`, `side`, `closing_date`. Buyer and seller columns such as `buyer_notary` and `seller_notary` are read when present. | Deals still missing notary info. Each row shows “Buyer notary missing”, “Seller notary missing”, or both. |
 | `Notary Options` | `address`, plus a completion date (`completion_date`, `completion`, or `closing_date`). `side`, `agent`, and `client` are shown when those columns exist. | Read-only. The Completions list shows every row, with undated rows in a “No completion date” group. These addresses fill the Submit Notary Info property dropdown, along with Other. |
 | `Pending Subjects` | `address`, `agent`, `subject_removal_date`. `notes` and `status` are read when those columns exist. | Shown on the dashboard. A row whose subject-removal date is already past is hidden unless the row text, notes, or status contains “extend”. The summary then counts those as extended instead of overdue. Property dropdown on Remove Subjects, along with Other. A listed row copies the agent and removal date. Other asks for the address, agent, and date. |
 
@@ -60,9 +60,9 @@ Each submitted row is the whole handoff.
 | `Request Buyer's Guide` | `timestamp`, `agent`, `copies` (1–5), `status` |
 | `Request Seller's Guide` | `timestamp`, `agent`, `copies` (1–5), `status` |
 | `Request Feature Sheets` | `timestamp`, `property`, `agent`, `copies` (1–15), `status` |
-| `Vacation Days` | `timestamp`, `agent`, `start_date`, `end_date`, `notes`, `status` |
+| `Vacation Days` | `timestamp`, `agent`, `start_date`, `end_date`, `notes`, `status`, then `added_by` appended if missing |
 | `Submit Notary Info` | `timestamp`, `agent`, `property`, `side` (`Buyer` or `Seller`), `notary_info`, `notes`, `status` |
-| `Remove Subjects` | `timestamp`, `property`, `agent`, `subject_removal_date`, `notes`, `status` |
+| `Remove Subjects` | `timestamp`, `property`, `agent`, `subject_removal_date`, `notes`, `status`, then `date_removed`, `next_step` (`send_to_client` or `prep_docusign`), and `submitted_by` appended if missing |
 | `New Listings` | `timestamp`, `agent`, `property_address`, `list_date`, `list_term`, `list_price`, `commission`, `offer_date` (`Yes`/`No`), `disclosure`, `building_type` (Attached/Detached, blank unless the disclosure is a Property Disclosure Statement), `seller_emails` (several addresses separated by `; `), `lead_source`, `lead_source_detail`, `signage_needed`, `send_onboarding_form`, `notes`, `status` |
 | `Meeting Topics` | `timestamp`, `agent`, `topic`, `details`, `status` |
 | `CINC Support Tickets` | `timestamp`, `agent`, `issue`, `screenshot_count`, `ticket_id`, `status` (`new`) |
@@ -70,7 +70,7 @@ Each submitted row is the whole handoff.
 
 Open House Availability is only a link to the Google Form. It does not write a tab. The Print Feature Sheets button still writes `Request Feature Sheets`.
 
-Signed-in agents can add, edit, and delete `Important Dates` and `Vacation Days` on the page. A new vacation is still appended with `status` `new`. Editing a vacation changes the agent, dates, and notes only, and leaves `status` as it is. Deleting asks for confirmation first.
+Signed-in agents can add, edit, and delete `Important Dates` and `Vacation Days` on the page. A new vacation is still appended with `status` `new`, and a new important date is too. Editing either one leaves `status` as it is. Both forms require who added the row. Deleting asks for confirmation first. The team list includes `Kayla Gerak`.
 
 `Vacation Days` is also read back for the Out of Town card. A row is listed when its `start_date` and `end_date` overlap today or the next 14 days (America/Vancouver). Dates can be `YYYY-MM-DD`, a written month, `M/D/YYYY`, `D/M/YYYY` when the first number is over 12, or a Google Sheets serial number. The card shows the agent and that date range, soonest start first. If nobody overlaps that window, the card says no one is away.
 

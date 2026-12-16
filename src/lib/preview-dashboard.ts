@@ -20,6 +20,7 @@ export function previewDashboard(): DashboardData | null {
         range: "Dec 12–18, 2026",
         notes: "",
         status: "new",
+        addedBy: "Kayla Gerak",
         sheetRow: 2,
       },
       {
@@ -29,6 +30,7 @@ export function previewDashboard(): DashboardData | null {
         range: "Dec 20–24, 2026",
         notes: "",
         status: "done",
+        addedBy: "",
         sheetRow: 3,
       },
     ],
@@ -136,7 +138,29 @@ export function previewDashboard(): DashboardData | null {
         mediaUrl: "https://example.com/media/hornby",
       },
     ],
-    outstandingNotary: [],
+    outstandingNotary: [
+      {
+        address: "410 1234 Main St, Vancouver",
+        side: "Buyer",
+        closingDate: "Jan 20, 2027",
+        buyerMissing: true,
+        sellerMissing: false,
+      },
+      {
+        address: "88 Seller Lane, Burnaby",
+        side: "Seller",
+        closingDate: "Feb 2, 2027",
+        buyerMissing: false,
+        sellerMissing: true,
+      },
+      {
+        address: "5 Both Sides Ave, Vancouver",
+        side: "Both",
+        closingDate: "Feb 14, 2027",
+        buyerMissing: true,
+        sellerMissing: true,
+      },
+    ],
     notaryOptions: [
       { address: "216 1777 W 7th Ave, Vancouver", side: "Buyer", agent: "Casey Archibald", client: "Lee", completionDate: "Dec 12, 2026" },
       { address: "1907 E 40th Ave, Vancouver", side: "Seller", agent: "Cassie Kang", client: "Nguyen", completionDate: "Dec 20, 2026" },

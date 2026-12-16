@@ -7,6 +7,7 @@ export const agents = [
   "Chantel Machnik",
   "Denisse Moran",
   "Doris Stratoberdha",
+  "Kayla Gerak",
   "Kevin Barrett",
 ] as const;
 

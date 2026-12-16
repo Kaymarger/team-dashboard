@@ -64,7 +64,7 @@ export async function saveImportantDate(input: {
   if (!title) return { ok: false, message: "Enter a title." };
   if (!date) return { ok: false, message: "Enter a date." };
   if (!isAgent(addedBy)) return { ok: false, message: "Choose who added this." };
-  const dateHeaders = ["date", "title", "notes", "added_by"] as const;
+  const dateHeaders = ["date", "title", "notes", "added_by", "status"] as const;
   try {
     if (input.sheetRow > 0) {
       const id = requireSheetId();
@@ -85,7 +85,7 @@ export async function saveImportantDate(input: {
       return { ok: true, sheetRow: input.sheetRow, message: "Date updated." };
     }
     const range = await appendNamedRows(tabs.importantDates, dateHeaders, [
-      { date, title, notes, added_by: addedBy },
+      { date, title, notes, added_by: addedBy, status: "new" },
     ]);
     const sheetRow = rowNumberFromRange(range) ?? 0;
     return { ok: true, sheetRow, message: "Date added." };
@@ -123,6 +123,7 @@ export async function saveVacation(input: {
   start: string;
   end: string;
   notes: string;
+  addedBy: string;
   originalAgent: string;
   originalStart: string;
   originalEnd: string;
@@ -130,6 +131,8 @@ export async function saveVacation(input: {
   const block = await denied();
   if (block) return { ok: false, message: block };
   if (!isAgent(input.agent)) return { ok: false, message: "Choose an agent." };
+  const addedBy = input.addedBy.trim();
+  if (!isAgent(addedBy)) return { ok: false, message: "Choose who added this." };
   const start = cleanDate(input.start);
   const end = cleanDate(input.end);
   const notes = input.notes.trim().slice(0, 2000);
@@ -150,17 +153,27 @@ export async function saveVacation(input: {
       ) {
         return { ok: false, message: "That vacation changed. Refresh and try again." };
       }
+      await ensureNamedColumns(tabs.vacation, [
+        "timestamp",
+        "agent",
+        "start_date",
+        "end_date",
+        "notes",
+        "status",
+        "added_by",
+      ]);
       await patchNamedRow(tabs.vacation, input.sheetRow, {
         agent: input.agent,
         start_date: start,
         end_date: end,
         notes,
+        added_by: addedBy,
       });
       return { ok: true, sheetRow: input.sheetRow, message: "Vacation updated." };
     }
     const range = await appendNamedRows(
       tabs.vacation,
-      ["timestamp", "agent", "start_date", "end_date", "notes", "status"],
+      ["timestamp", "agent", "start_date", "end_date", "notes", "status", "added_by"],
       [
         {
           timestamp: vancouverTimestamp(),
@@ -169,6 +182,7 @@ export async function saveVacation(input: {
           end_date: end,
           notes,
           status: "new",
+          added_by: addedBy,
         },
       ],
     );

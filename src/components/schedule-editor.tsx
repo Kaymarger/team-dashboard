@@ -222,10 +222,10 @@ export function EditableVacations({
     setRows(people);
   }
 
-  const shown = rows.filter((person) => matches(query, [person.agent, person.range, person.notes]));
+  const shown = rows.filter((person) => matches(query, [person.agent, person.range, person.notes, person.addedBy]));
 
   async function save(
-    draft: { agent: string; start: string; end: string; notes: string },
+    draft: { agent: string; start: string; end: string; notes: string; addedBy: string },
     current: AwayAgent | null,
   ) {
     const previous = rows;
@@ -237,6 +237,7 @@ export function EditableVacations({
       range: formatDateRange(draft.start, draft.end),
       notes: draft.notes.trim(),
       status: current?.status || "new",
+      addedBy: draft.addedBy,
       sheetRow: current?.sheetRow ?? 0,
     };
     setRows((items) =>
@@ -312,7 +313,7 @@ export function EditableVacations({
       </div>
       {adding ? (
         <VacationForm
-          initial={{ agent: agents[0], start: today, end: today, notes: "" }}
+          initial={{ agent: agents[0], start: today, end: today, notes: "", addedBy: "" }}
           busy={busy}
           onCancel={() => setAdding(false)}
           onSave={(draft) => save(draft, null)}
@@ -330,7 +331,7 @@ export function EditableVacations({
             return editing?.sheetRow === person.sheetRow ? (
               <li key={person.sheetRow}>
                 <VacationForm
-                  initial={{ agent: person.agent, start: person.start, end: person.end, notes: person.notes }}
+                  initial={{ agent: person.agent, start: person.start, end: person.end, notes: person.notes, addedBy: person.addedBy }}
                   busy={busy}
                   onCancel={() => setEditing(null)}
                   onSave={(draft) => save(draft, person)}
@@ -346,6 +347,9 @@ export function EditableVacations({
                       {person.range}
                       {person.notes ? ` · ${person.notes}` : ""}
                     </p>
+                    {person.addedBy ? (
+                      <p className="text-base break-words text-[#CBD5E1]">Added by {person.addedBy}</p>
+                    ) : null}
                   </div>
                   {label ? <StatusPill label={label} /> : null}
                   <RowActions
@@ -538,10 +542,10 @@ function VacationForm({
   onCancel,
   onSave,
 }: {
-  initial: { agent: string; start: string; end: string; notes: string };
+  initial: { agent: string; start: string; end: string; notes: string; addedBy: string };
   busy: boolean;
   onCancel: () => void;
-  onSave: (draft: { agent: string; start: string; end: string; notes: string }) => void;
+  onSave: (draft: { agent: string; start: string; end: string; notes: string; addedBy: string }) => void;
 }) {
   const [draft, setDraft] = useState(initial);
   const invalid = draft.end < draft.start;
@@ -551,7 +555,7 @@ function VacationForm({
         className="flex min-h-0 flex-1 flex-col"
         onSubmit={(event) => {
           event.preventDefault();
-          if (invalid) return;
+          if (invalid || !draft.addedBy) return;
           onSave(draft);
         }}
       >
@@ -569,6 +573,25 @@ function VacationForm({
           </div>
           {invalid ? <p className="text-base text-[#FECACA]">The end date is before the start date.</p> : null}
           <input value={draft.notes} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} placeholder="Notes" className={fieldClass} aria-label="Notes" />
+          <label className="grid gap-1 text-base font-semibold text-[#F1F5F9]">
+            Added by
+            <select
+              required
+              value={draft.addedBy}
+              onChange={(event) => setDraft({ ...draft, addedBy: event.target.value })}
+              className={fieldClass}
+              aria-label="Added by"
+            >
+              <option value="" disabled>
+                Choose a team member
+              </option>
+              {agents.map((agent) => (
+                <option key={agent} value={agent}>
+                  {agent}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
         <FormButtons busy={busy} onCancel={onCancel} />
       </form>

@@ -280,6 +280,7 @@ export function DashboardShell({
             pendingSubjects={pending}
             outstandingNotary={outstandingNotary}
             notaryOptions={notaryOptions.map((row) => row.address).filter(Boolean)}
+            today={today}
           />
         </section>
 

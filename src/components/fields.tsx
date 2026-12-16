@@ -24,6 +24,51 @@ export function Field({
   );
 }
 
+export function AddedByField({ name = "added_by", label = "Added by" }: { name?: string; label?: string }) {
+  return (
+    <Field label={label}>
+      <select name={name} required defaultValue="" className={controlClass}>
+        <option value="" disabled>
+          Choose a team member
+        </option>
+        {agents.map((agent) => (
+          <option key={agent} value={agent}>
+            {agent}
+          </option>
+        ))}
+      </select>
+    </Field>
+  );
+}
+
+export function RemoveSubjectFields({ today }: { today: string }) {
+  return (
+    <>
+      <Field label="Date removed">
+        <input name="date_removed" type="date" required defaultValue={today} className={controlClass} />
+      </Field>
+      <fieldset className="grid gap-2">
+        <legend className="text-base font-semibold text-[#F1F5F9]">Next step</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {[
+            ["send_to_client", "Send to client"],
+            ["prep_docusign", "Prep in DocuSign"],
+          ].map(([value, label]) => (
+            <label
+              key={value}
+              className="flex min-h-11 items-center gap-2 rounded-xl border border-[#5A7190] bg-[#0A1222] px-3 text-base text-[#F1F5F9]"
+            >
+              <input type="radio" name="next_step" value={value} required className="size-4 accent-[#93C5FD]" />
+              {label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <AddedByField name="submitted_by" label="Submitted by" />
+    </>
+  );
+}
+
 export function AgentField() {
   return (
     <Field label="Agent">

@@ -111,6 +111,7 @@ export function ActionBoard({
   outstandingNotary,
   notaryOptions,
   query,
+  today,
 }: {
   listings: LinkedListing[];
   listingsFailed: boolean;
@@ -118,6 +119,7 @@ export function ActionBoard({
   outstandingNotary: OutstandingNotary[];
   notaryOptions: string[];
   query: string;
+  today: string;
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const titleId = useId();
@@ -234,6 +236,7 @@ export function ActionBoard({
                     pendingSubjects={pendingSubjects}
                     outstandingNotary={outstandingNotary}
                     notaryOptions={notaryOptions}
+                    today={today}
                   />
                 )}
               </CloseFormContext.Provider>
