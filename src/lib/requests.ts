@@ -157,11 +157,14 @@ export function buildRequest(form: string, fields: FieldBag, ctx: RequestContext
       const start = isoDate(one(fields, "start_date"), "a start date", true);
       const end = isoDate(one(fields, "end_date"), "an end date", true);
       if (end < start) throw new RequestError("The end date is before the start date.");
-      return base(tabs.vacation, ["agent", "start_date", "end_date", "notes"], {
+      const addedBy = one(fields, "added_by");
+      if (!isAgent(addedBy)) throw new RequestError("Choose who added this.");
+      return base(tabs.vacation, ["agent", "start_date", "end_date", "notes", "added_by"], {
         agent: agentOf(fields),
         start_date: start,
         end_date: end,
         notes: clip(one(fields, "notes"), 4000),
+        added_by: addedBy,
       });
     }
     case "notary":
@@ -208,6 +211,28 @@ function buildRemoveSubjects(fields: FieldBag, ctx: RequestContext): BuiltReques
   const notes = clip(one(fields, "notes"), 4000);
   const property = clip(one(fields, "property"), 300);
   if (!property) throw new RequestError("Enter a property.");
+  const nextStep = one(fields, "next_step");
+  if (nextStep !== "send_to_client" && nextStep !== "prep_docusign") {
+    throw new RequestError("Choose the next step.");
+  }
+  const submittedBy = one(fields, "submitted_by");
+  if (!isAgent(submittedBy)) throw new RequestError("Choose who submitted this.");
+  const removed = isoDate(one(fields, "date_removed"), "the date removed", true);
+  const columns = [
+    "property",
+    "agent",
+    "subject_removal_date",
+    "notes",
+    "date_removed",
+    "next_step",
+    "submitted_by",
+  ];
+  const extras = {
+    notes,
+    date_removed: removed,
+    next_step: nextStep,
+    submitted_by: submittedBy,
+  };
 
   if (ctx.pendingSubjects.length) {
     const agentHint = one(fields, "agent");
@@ -221,24 +246,20 @@ function buildRemoveSubjects(fields: FieldBag, ctx: RequestContext): BuiltReques
         (!dateHint || row.subjectRemovalDate === dateHint),
     );
     if (exact) {
-      return base(
-      tabs.removeSubjects,
-      ["property", "agent", "subject_removal_date", "notes"],
-      {
+      return base(tabs.removeSubjects, columns, {
         property: exact.address,
         agent: exact.agent,
         subject_removal_date: exact.subjectRemovalDate,
-        notes,
-      },
-      );
+        ...extras,
+      });
     }
   }
 
-  return base(tabs.removeSubjects, ["property", "agent", "subject_removal_date", "notes"], {
+  return base(tabs.removeSubjects, columns, {
     property,
     agent: agentOf(fields),
     subject_removal_date: isoDate(one(fields, "subject_removal_date"), "the subject removal date", true),
-    notes,
+    ...extras,
   });
 }
 

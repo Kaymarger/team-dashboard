@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { AlertTriangle, CalendarDays, CalendarOff, CheckCircle2, Clock, Plane, Scale, ClipboardList } from "lucide-react";
+import { RemoveSubjectsSheet } from "@/components/remove-subjects-sheet";
 import {
   countdownLabel,
   pendingMentionsExtend,
@@ -91,6 +92,21 @@ function DateBadge({ sortKey, fallback }: { sortKey: string | null; fallback?: s
         {parts?.month ?? "Date"}
       </span>
       <span className="text-base leading-none font-semibold text-[#F1F5F9]">{parts?.day ?? fallback ?? "—"}</span>
+    </span>
+  );
+}
+
+function NotaryMissingBadges({ buyer, seller }: { buyer: boolean; seller: boolean }) {
+  const badge =
+    "inline-flex min-h-11 items-center rounded-full border px-3 text-base font-semibold";
+  return (
+    <span className="flex flex-wrap gap-2">
+      {buyer ? (
+        <span className={`${badge} border-[#93C5FD] bg-[rgba(59,130,246,0.18)] text-[#93C5FD]`}>Buyer notary missing</span>
+      ) : null}
+      {seller ? (
+        <span className={`${badge} border-[#C4B5FD] bg-[rgba(139,92,246,0.22)] text-[#E9D5FF]`}>Seller notary missing</span>
+      ) : null}
     </span>
   );
 }
@@ -191,6 +207,7 @@ export function PendingList({
   today: string;
   query?: string;
 }) {
+  const [open, setOpen] = useState<PendingSubject | null>(null);
   const shown = rows
     .filter((row) => includesQuery(query, [row.address, row.agent, row.subjectRemovalDate]))
     .slice()
@@ -207,6 +224,7 @@ export function PendingList({
     );
   }
   return (
+    <>
     <ShowMore count={shown.length}>
       {(limit) => (
     <ul className="space-y-2">
@@ -217,25 +235,30 @@ export function PendingList({
         const label = extended ? "Extended" : countdown;
         const late = Boolean(label?.includes("overdue"));
         return (
-          <li
-            key={`${row.address}-${row.agent}-${index}`}
-            className={`flex items-start gap-3 rounded-xl border px-3 py-3 shadow-[0_1px_2px_rgba(11,31,58,0.04)] ${late ? "border-[#5A7190] bg-[#3F1515]" : "border-[#5A7190] bg-[#16233F]"}`}
-          >
-            <DateBadge sortKey={sortKey} />
-            <div className="min-w-0 flex-1">
-              <p className="text-base font-semibold break-words text-[#F1F5F9]">{row.address || "Address not set"}</p>
-              <p className="mt-0.5 text-base break-words text-[#CBD5E1]">
-                {row.agent || "Agent not set"}
-                {sortKey ? ` · ${formatDateRange(sortKey, sortKey)}` : row.subjectRemovalDate ? ` · ${row.subjectRemovalDate}` : ""}
-              </p>
-            </div>
-            {label ? <StatusPill label={label} /> : null}
+          <li key={`${row.address}-${row.agent}-${index}`}>
+            <button
+              type="button"
+              onClick={() => setOpen(row)}
+              className={`flex min-h-11 w-full items-start gap-3 rounded-xl border px-3 py-3 text-left shadow-[0_1px_2px_rgba(11,31,58,0.04)] ${late ? "border-[#5A7190] bg-[#3F1515]" : "border-[#5A7190] bg-[#16233F]"}`}
+            >
+              <DateBadge sortKey={sortKey} />
+              <span className="min-w-0 flex-1">
+                <span className="block text-base font-semibold break-words text-[#F1F5F9]">{row.address || "Address not set"}</span>
+                <span className="mt-0.5 block text-base break-words text-[#CBD5E1]">
+                  {row.agent || "Agent not set"}
+                  {sortKey ? ` · ${formatDateRange(sortKey, sortKey)}` : row.subjectRemovalDate ? ` · ${row.subjectRemovalDate}` : ""}
+                </span>
+              </span>
+              {label ? <StatusPill label={label} /> : null}
+            </button>
           </li>
         );
       })}
     </ul>
       )}
     </ShowMore>
+    {open ? <RemoveSubjectsSheet row={open} today={today} onClose={() => setOpen(null)} /> : null}
+    </>
   );
 }
 
@@ -277,11 +300,11 @@ export function NotaryList({
             <DateBadge sortKey={sortKey} />
             <div className="min-w-0 flex-1">
               <p className="text-base font-semibold break-words text-[#F1F5F9]">{row.address || "Address not set"}</p>
-              <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-base text-[#CBD5E1]">
-                {row.side ? (
-                  <span className="inline-flex h-5 items-center rounded-full bg-[#111C33] px-2 font-medium text-[#CBD5E1]">{row.side}</span>
-                ) : null}
-                <span>{sortKey ? formatDateRange(sortKey, sortKey) : row.closingDate || "No closing date"}</span>
+              <div className="mt-2">
+                <NotaryMissingBadges buyer={row.buyerMissing} seller={row.sellerMissing} />
+              </div>
+              <p className="mt-1 text-base text-[#CBD5E1]">
+                {sortKey ? formatDateRange(sortKey, sortKey) : row.closingDate || "No closing date"}
               </p>
             </div>
             {label ? <StatusPill label={label} /> : null}
@@ -382,10 +405,10 @@ export function OutstandingList({ rows }: { rows: OutstandingNotary[] }) {
       {rows.map((row, index) => (
         <li key={`${row.address}-${index}`} className="text-base leading-snug break-words text-[#F1F5F9]">
           <span className="font-medium">{row.address || "Address not set"}</span>
-          <span className="text-[#CBD5E1]">
-            {row.side ? ` · ${row.side}` : ""}
-            {row.closingDate ? ` · ${row.closingDate}` : ""}
+          <span className="mt-1 block">
+            <NotaryMissingBadges buyer={row.buyerMissing} seller={row.sellerMissing} />
           </span>
+          <span className="text-[#CBD5E1]">{row.closingDate ? ` · ${row.closingDate}` : ""}</span>
         </li>
       ))}
     </ul>

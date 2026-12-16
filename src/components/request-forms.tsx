@@ -3,7 +3,7 @@
 import { useActionState, useRef, useState, type ReactNode } from "react";
 import { submitTeamRequest, type FormState } from "@/app/actions";
 import { notify, recordSubmission, SubmitButton, SuccessState } from "@/components/form-feedback";
-import { AgentField, controlClass, Field, SegmentedChoices } from "@/components/fields";
+import { AddedByField, AgentField, controlClass, Field, RemoveSubjectFields, SegmentedChoices } from "@/components/fields";
 import {
   buildingTypes,
   commissionOptions,
@@ -205,7 +205,7 @@ function NotaryForm({ addresses }: { addresses: string[] }) {
   );
 }
 
-function RemoveForm({ pending }: { pending: PendingSubject[] }) {
+function RemoveForm({ pending, today }: { pending: PendingSubject[]; today: string }) {
   const [index, setIndex] = useState("");
   const other = index === "other";
   const row = !other && index !== "" ? pending[Number(index)] : null;
@@ -252,6 +252,7 @@ function RemoveForm({ pending }: { pending: PendingSubject[] }) {
           ) : null}
         </>
       )}
+      <RemoveSubjectFields today={today} />
       <Field label="Notes">
         <textarea name="notes" rows={2} placeholder="Anything else the team should know" className={`${controlClass} h-auto py-2`} />
       </Field>
@@ -426,6 +427,7 @@ export function RequestFormPanel({
   pendingSubjects,
   outstandingNotary,
   notaryOptions,
+  today,
 }: {
   formId: string;
   listings: ScrapedListing[];
@@ -433,6 +435,7 @@ export function RequestFormPanel({
   pendingSubjects: PendingSubject[];
   outstandingNotary: OutstandingNotary[];
   notaryOptions: string[];
+  today: string;
 }) {
   if (formId === "notary") {
     const addresses = [...new Set(notaryOptions.map((address) => address.trim()).filter(Boolean))];
@@ -448,7 +451,7 @@ export function RequestFormPanel({
       </div>
     );
   }
-  if (formId === "remove-subjects") return <RemoveForm pending={pendingSubjects} />;
+  if (formId === "remove-subjects") return <RemoveForm pending={pendingSubjects} today={today} />;
   if (formId === "new-listing") return <NewListingForm />;
   if (formId === "accepted-offer") {
     return (
@@ -517,6 +520,7 @@ export function RequestFormPanel({
         <Field label="Notes">
           <textarea name="notes" rows={3} placeholder="Optional" className={`${controlClass} h-auto py-2`} />
         </Field>
+        <AddedByField />
       </FormCard>
     );
   }

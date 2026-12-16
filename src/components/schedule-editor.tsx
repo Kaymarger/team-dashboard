@@ -49,15 +49,19 @@ export function EditableDates({
 
   const shown = rows
     .filter((item) => item.when !== "past")
-    .filter((item) => matches(query, [item.title, item.notes, item.date]));
+    .filter((item) => matches(query, [item.title, item.notes, item.date, item.addedBy]));
 
-  async function save(draft: { date: string; title: string; notes: string }, current: ImportantDate | null) {
+  async function save(
+    draft: { date: string; title: string; notes: string; addedBy: string },
+    current: ImportantDate | null,
+  ) {
     const previous = rows;
     setBusy(true);
     const optimistic: ImportantDate = {
       date: draft.date,
       title: draft.title.trim(),
       notes: draft.notes.trim(),
+      addedBy: draft.addedBy,
       sortKey: draft.date,
       when: draft.date >= today ? "upcoming" : "past",
       sheetRow: current?.sheetRow ?? 0,
@@ -70,6 +74,7 @@ export function EditableDates({
       date: draft.date,
       title: draft.title,
       notes: draft.notes,
+      addedBy: draft.addedBy,
       originalDate: current?.date ?? "",
       originalTitle: current?.title ?? "",
     });
@@ -133,7 +138,7 @@ export function EditableDates({
       </div>
       {adding ? (
         <DateForm
-          initial={{ date: today, title: "", notes: "" }}
+          initial={{ date: today, title: "", notes: "", addedBy: "" }}
           busy={busy}
           onCancel={() => setAdding(false)}
           onSave={(draft) => save(draft, null)}
@@ -149,7 +154,7 @@ export function EditableDates({
             editing?.sheetRow === item.sheetRow ? (
               <li key={item.sheetRow}>
                 <DateForm
-                  initial={{ date: item.sortKey || item.date, title: item.title, notes: item.notes }}
+                  initial={{ date: item.sortKey || item.date, title: item.title, notes: item.notes, addedBy: item.addedBy }}
                   busy={busy}
                   onCancel={() => setEditing(null)}
                   onSave={(draft) => save(draft, item)}
@@ -165,6 +170,9 @@ export function EditableDates({
                       {item.date}
                       {item.notes ? ` · ${item.notes}` : ""}
                     </p>
+                    {item.addedBy ? (
+                      <p className="text-base break-words text-[#CBD5E1]">Added by {item.addedBy}</p>
+                    ) : null}
                   </div>
                   {item.sortKey ? <StatusPill label={countdownLabel(item.sortKey, today) || "No date"} /> : <StatusPill label="No date" />}
                   <RowActions
@@ -214,10 +222,10 @@ export function EditableVacations({
     setRows(people);
   }
 
-  const shown = rows.filter((person) => matches(query, [person.agent, person.range, person.notes]));
+  const shown = rows.filter((person) => matches(query, [person.agent, person.range, person.notes, person.addedBy]));
 
   async function save(
-    draft: { agent: string; start: string; end: string; notes: string },
+    draft: { agent: string; start: string; end: string; notes: string; addedBy: string },
     current: AwayAgent | null,
   ) {
     const previous = rows;
@@ -229,6 +237,7 @@ export function EditableVacations({
       range: formatDateRange(draft.start, draft.end),
       notes: draft.notes.trim(),
       status: current?.status || "new",
+      addedBy: draft.addedBy,
       sheetRow: current?.sheetRow ?? 0,
     };
     setRows((items) =>
@@ -304,7 +313,7 @@ export function EditableVacations({
       </div>
       {adding ? (
         <VacationForm
-          initial={{ agent: agents[0], start: today, end: today, notes: "" }}
+          initial={{ agent: agents[0], start: today, end: today, notes: "", addedBy: "" }}
           busy={busy}
           onCancel={() => setAdding(false)}
           onSave={(draft) => save(draft, null)}
@@ -322,7 +331,7 @@ export function EditableVacations({
             return editing?.sheetRow === person.sheetRow ? (
               <li key={person.sheetRow}>
                 <VacationForm
-                  initial={{ agent: person.agent, start: person.start, end: person.end, notes: person.notes }}
+                  initial={{ agent: person.agent, start: person.start, end: person.end, notes: person.notes, addedBy: person.addedBy }}
                   busy={busy}
                   onCancel={() => setEditing(null)}
                   onSave={(draft) => save(draft, person)}
@@ -338,6 +347,9 @@ export function EditableVacations({
                       {person.range}
                       {person.notes ? ` · ${person.notes}` : ""}
                     </p>
+                    {person.addedBy ? (
+                      <p className="text-base break-words text-[#CBD5E1]">Added by {person.addedBy}</p>
+                    ) : null}
                   </div>
                   {label ? <StatusPill label={label} /> : null}
                   <RowActions
@@ -478,10 +490,10 @@ function DateForm({
   onCancel,
   onSave,
 }: {
-  initial: { date: string; title: string; notes: string };
+  initial: { date: string; title: string; notes: string; addedBy: string };
   busy: boolean;
   onCancel: () => void;
-  onSave: (draft: { date: string; title: string; notes: string }) => void;
+  onSave: (draft: { date: string; title: string; notes: string; addedBy: string }) => void;
 }) {
   const [draft, setDraft] = useState(initial);
   return (
@@ -490,7 +502,7 @@ function DateForm({
         className="flex min-h-0 flex-1 flex-col"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!draft.title.trim() || !draft.date) return;
+          if (!draft.title.trim() || !draft.date || !draft.addedBy) return;
           onSave(draft);
         }}
       >
@@ -498,6 +510,25 @@ function DateForm({
           <input required type="date" value={draft.date} onChange={(event) => setDraft({ ...draft, date: event.target.value })} className={fieldClass} aria-label="Date" />
           <input required value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} placeholder="Title" className={fieldClass} aria-label="Title" />
           <input value={draft.notes} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} placeholder="Notes" className={fieldClass} aria-label="Notes" />
+          <label className="grid gap-1 text-base font-semibold text-[#F1F5F9]">
+            Added by
+            <select
+              required
+              value={draft.addedBy}
+              onChange={(event) => setDraft({ ...draft, addedBy: event.target.value })}
+              className={fieldClass}
+              aria-label="Added by"
+            >
+              <option value="" disabled>
+                Choose a team member
+              </option>
+              {agents.map((agent) => (
+                <option key={agent} value={agent}>
+                  {agent}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
         <FormButtons busy={busy} onCancel={onCancel} />
       </form>
@@ -511,10 +542,10 @@ function VacationForm({
   onCancel,
   onSave,
 }: {
-  initial: { agent: string; start: string; end: string; notes: string };
+  initial: { agent: string; start: string; end: string; notes: string; addedBy: string };
   busy: boolean;
   onCancel: () => void;
-  onSave: (draft: { agent: string; start: string; end: string; notes: string }) => void;
+  onSave: (draft: { agent: string; start: string; end: string; notes: string; addedBy: string }) => void;
 }) {
   const [draft, setDraft] = useState(initial);
   const invalid = draft.end < draft.start;
@@ -524,7 +555,7 @@ function VacationForm({
         className="flex min-h-0 flex-1 flex-col"
         onSubmit={(event) => {
           event.preventDefault();
-          if (invalid) return;
+          if (invalid || !draft.addedBy) return;
           onSave(draft);
         }}
       >
@@ -542,6 +573,25 @@ function VacationForm({
           </div>
           {invalid ? <p className="text-base text-[#FECACA]">The end date is before the start date.</p> : null}
           <input value={draft.notes} onChange={(event) => setDraft({ ...draft, notes: event.target.value })} placeholder="Notes" className={fieldClass} aria-label="Notes" />
+          <label className="grid gap-1 text-base font-semibold text-[#F1F5F9]">
+            Added by
+            <select
+              required
+              value={draft.addedBy}
+              onChange={(event) => setDraft({ ...draft, addedBy: event.target.value })}
+              className={fieldClass}
+              aria-label="Added by"
+            >
+              <option value="" disabled>
+                Choose a team member
+              </option>
+              {agents.map((agent) => (
+                <option key={agent} value={agent}>
+                  {agent}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
         <FormButtons busy={busy} onCancel={onCancel} />
       </form>

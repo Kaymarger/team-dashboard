@@ -7,6 +7,7 @@ import {
   formatCurrency,
   importantDatesFrom,
   notaryOptionsFrom,
+  outstandingNotaryFrom,
   parseSheetDate,
   pendingSubjectsFrom,
   shownPendingSubjects,
@@ -92,6 +93,20 @@ test("important dates show upcoming first", () => {
   );
   assert.equal(dates[0].when, "upcoming");
   assert.equal(dates[3].when, "past");
+  assert.equal(dates[0].addedBy, "");
+});
+
+test("important dates keep added_by from a column at the end", () => {
+  const dates = importantDatesFrom(
+    [
+      ["date", "title", "notes", "status", "added_by"],
+      ["2026-12-16", "Meeting", "bring notes", "done", "Casey Archibald"],
+      ["2026-12-19", "Open house", "", "", ""],
+    ],
+    "2026-12-15",
+  );
+  assert.equal(dates[0].addedBy, "Casey Archibald");
+  assert.equal(dates[1].addedBy, "");
 });
 
 test("past pending subjects stay hidden unless the row says extend", () => {
@@ -172,12 +187,19 @@ test("remove subjects accepts an address that is not pending", () => {
       agent: "Cassie Kang",
       subject_removal_date: "2026-12-20",
       notes: "",
+      date_removed: "2026-12-16",
+      next_step: "send_to_client",
+      submitted_by: "Kayla Gerak",
     },
     ctx,
   );
   assert.equal(built.values.property, "9 Side Street");
   assert.equal(built.values.agent, "Cassie Kang");
   assert.equal(built.values.subject_removal_date, "2026-12-20");
+  assert.equal(built.values.next_step, "send_to_client");
+  assert.equal(built.values.submitted_by, "Kayla Gerak");
+  assert.equal(built.values.status, "new");
+  assert.deepEqual(built.headers.slice(-4), ["date_removed", "next_step", "submitted_by", "status"]);
 });
 
 test("listing file tiles do not write a request row", () => {
@@ -192,12 +214,19 @@ test("listing file tiles do not write a request row", () => {
 test("remove subjects copies the pending row", () => {
   const built = buildRequest(
     "remove-subjects",
-    { property: "22 Main Street", notes: "Signed" },
+    {
+      property: "22 Main Street",
+      notes: "Signed",
+      date_removed: "2026-12-16",
+      next_step: "prep_docusign",
+      submitted_by: "Kayla Gerak",
+    },
     ctx,
   );
   assert.equal(built.values.agent, "Casey Archibald");
   assert.equal(built.values.subject_removal_date, "2026-12-01");
   assert.equal(built.values.notes, "Signed");
+  assert.equal(built.values.next_step, "prep_docusign");
 });
 
 test("new listing requires building type only for PDS", () => {
@@ -319,6 +348,23 @@ test("team volume is currency and read from team_volume_ytd", () => {
     "90696373",
   );
   assert.equal(transactionsYtdFrom([["transactions_ytd", "85"], ["team_volume_ytd", "1"]]), "85");
+});
+
+test("outstanding notary marks buyer, seller, or both", () => {
+  const rows = outstandingNotaryFrom([
+    ["address", "side", "closing_date", "buyer_notary", "seller_notary"],
+    ["12 Oak", "Buyer", "2027-01-20", "", "Pat Lee"],
+    ["88 Lane", "", "2027-02-02", "Done", ""],
+    ["5 Both", "Buyer and Seller", "2027-02-14", "", ""],
+  ]);
+  assert.deepEqual(
+    rows.map((row) => [row.address, row.buyerMissing, row.sellerMissing]),
+    [
+      ["12 Oak", true, false],
+      ["88 Lane", false, true],
+      ["5 Both", true, true],
+    ],
+  );
 });
 
 test("away list keeps vacations that overlap the next two weeks", () => {

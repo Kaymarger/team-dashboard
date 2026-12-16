@@ -214,22 +214,6 @@ export function DashboardShell({
               className={searchClass}
             />
           </label>
-          <nav aria-label="Sections" className="flex gap-2 overflow-x-auto pb-3 [-ms-overflow-style:none] [scrollbar-width:none]">
-            {[
-              ["#overview", "Overview"],
-              ["#schedule", "Schedule"],
-              ["#actions", "Actions"],
-              ["#current-listings", "Listings"],
-            ].map(([href, label]) => (
-              <a
-                key={href}
-                href={href}
-                className="inline-flex h-11 shrink-0 items-center rounded-full border border-[#5A7190] bg-[#111C33] px-3 text-base font-semibold text-[#F1F5F9] transition hover:border-[#93C5FD] hover:bg-[#16233F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070E1C]"
-              >
-                {label}
-              </a>
-            ))}
-          </nav>
         </div>
       </header>
       <ToastHost />
@@ -296,6 +280,7 @@ export function DashboardShell({
             pendingSubjects={pending}
             outstandingNotary={outstandingNotary}
             notaryOptions={notaryOptions.map((row) => row.address).filter(Boolean)}
+            today={today}
           />
         </section>
 
