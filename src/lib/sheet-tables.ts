@@ -4,6 +4,7 @@ export type ImportantDate = {
   date: string;
   title: string;
   notes: string;
+  addedBy: string;
   sortKey: string | null;
   when: "upcoming" | "past" | "undated";
   /** 1-based sheet row. 0 means the row is not on the sheet yet. */
@@ -184,6 +185,7 @@ export function importantDatesFrom(rows: string[][], today = vancouverToday()): 
       const date = row.date ?? "";
       const title = row.title ?? "";
       const notes = row.notes ?? "";
+      const addedBy = row.added_by ?? "";
       if (!date && !title && !notes) return null;
       const sortKey = parseSheetDate(date);
       const when: ImportantDate["when"] = !sortKey
@@ -191,7 +193,7 @@ export function importantDatesFrom(rows: string[][], today = vancouverToday()): 
         : sortKey >= today
           ? "upcoming"
           : "past";
-      return { date, title, notes, sortKey, when, sheetRow };
+      return { date, title, notes, addedBy, sortKey, when, sheetRow };
     })
     .filter((item): item is ImportantDate => Boolean(item));
 

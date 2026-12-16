@@ -92,6 +92,20 @@ test("important dates show upcoming first", () => {
   );
   assert.equal(dates[0].when, "upcoming");
   assert.equal(dates[3].when, "past");
+  assert.equal(dates[0].addedBy, "");
+});
+
+test("important dates keep added_by from a column at the end", () => {
+  const dates = importantDatesFrom(
+    [
+      ["date", "title", "notes", "status", "added_by"],
+      ["2026-12-16", "Meeting", "bring notes", "done", "Casey Archibald"],
+      ["2026-12-19", "Open house", "", "", ""],
+    ],
+    "2026-12-15",
+  );
+  assert.equal(dates[0].addedBy, "Casey Archibald");
+  assert.equal(dates[1].addedBy, "");
 });
 
 test("past pending subjects stay hidden unless the row says extend", () => {

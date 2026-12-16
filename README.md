@@ -39,7 +39,7 @@ The backend bot fills every read-only tab. This app only reads them.
 
 | Tab | Columns | What the page shows |
 | --- | --- | --- |
-| `Important Dates` | `date`, `title`, `notes` | Compact list, upcoming dates first (including today, America/Vancouver), then undated, then past. |
+| `Important Dates` | `date`, `title`, `notes`, then `added_by` at the end | Compact list, upcoming dates first (including today, America/Vancouver), then undated, then past. `added_by` is a team member. A blank value shows no “Added by” line. Adding or editing this column does not change any other column, including `status` if that column exists. |
 | `Stats` | a row whose cell is `transactions_ytd` or `team_volume_ytd`, and the next cell on that row is the number. A `key` / `value` header row is fine. | Transactions YTD, and Team Volume YTD formatted as currency. |
 | `Listing Files` | `address`, `mls_url`, `strata_url`, `media_url` | Active listings. Current Listings, Feature Sheets, and the MLS Sheet, Strata Documents, and Listing Media dialogs use these addresses. A blank URL is hidden on the address row and shown as “Not available yet” in those dialogs. If this tab has no addresses, the page falls back to the featured-properties scrape. |
 | `Outstanding Notary` | `address`, `side`, `closing_date` | Deals still missing notary info. Shown as its own list, and inside Notary Info. |

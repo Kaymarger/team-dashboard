@@ -366,6 +366,25 @@ export async function appendNamedRow(
 }
 
 /**
+ * Append any of `headers` that the tab does not already have, on the right.
+ * Existing headers stay in place.
+ */
+export async function ensureNamedColumns(
+  tabTitle: string,
+  headers: readonly string[],
+): Promise<void> {
+  const spreadsheetId = requireSheetId();
+  const actual = await ensureSheetTab(spreadsheetId, tabTitle, headers);
+  let columns = trimTrailing(await readFirstRow(spreadsheetId, actual));
+  if (!columns.length) columns = [...headers];
+  const present = new Set(columns.map((column) => normalizeHeader(column)));
+  const missing = headers.filter((header) => !present.has(normalizeHeader(header)));
+  if (!missing.length) return;
+  const { token, email } = await accessToken();
+  await writeHeaderRow(spreadsheetId, actual, [...columns, ...missing], token, email);
+}
+
+/**
  * Append several rows aligned to the sheet header. Missing columns are added
  * on the right. Pass raw when a cell must be stored exactly, such as base64.
  */
@@ -378,16 +397,9 @@ export async function appendNamedRows(
   if (!valueRows.length) return "";
   const spreadsheetId = requireSheetId();
   const actual = await ensureSheetTab(spreadsheetId, tabTitle, headers);
+  await ensureNamedColumns(tabTitle, headers);
   let columns = trimTrailing(await readFirstRow(spreadsheetId, actual));
   if (!columns.length) columns = [...headers];
-
-  const present = new Set(columns.map((column) => normalizeHeader(column)));
-  const missing = headers.filter((header) => !present.has(normalizeHeader(header)));
-  if (missing.length) {
-    columns = [...columns, ...missing];
-    const { token, email } = await accessToken();
-    await writeHeaderRow(spreadsheetId, actual, columns, token, email);
-  }
 
   const lines = valueRows.map((values) =>
     columns.map((column) => values[normalizeHeader(column)] ?? ""),
